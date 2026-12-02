@@ -138,3 +138,15 @@
   .upgrade-description { font-size: 8px; }
   .upgrade-detail { font-size: 6.5px; }
 }
+
+/* Phones held sideways are only ~400px tall: let the screen scroll and trim the extras so CHOOSE is never cut off. */
+.levelup-overlay { overflow-y: auto; justify-content: safe center; }
+@media (max-height: 560px) {
+  .levelup-burst, .levelup-kicker, .levelup-hint { display: none; }
+  .levelup-title { font-size: 26px; margin: 0; }
+  .levelup-subtitle { margin: 2px 0 8px; }
+  .upgrade-card { min-height: 0; padding: 9px 8px 8px; }
+  .upgrade-icon { width: 30px; height: 30px; margin-bottom: 5px; font-size: 15px; }
+  .upgrade-description { margin-top: 3px; }
+  .upgrade-detail { min-height: 0; }
+}

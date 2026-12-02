@@ -17,14 +17,17 @@ const clip = (rows, fps, loop = true) => ({ rows, fps, loop })
 // falls back to the native square cell height when an older 1536x1536 atlas is
 // supplied, while keeping these logical animation rows unchanged.
 export const SPRITE_MANIFESTS = {
-  player: makeManifest('/sprite/player.svg', 7, {
-    idle: clip([0], 4),
-    walk: clip([1, 2, 3], 10),
-    attack: clip([4], 12, false),
-    dodge: clip([1, 2, 1], 14, false),
-    hurt: clip([5], 10, false),
-    death: clip([6], 10, false),
-  }, 0.30),
+  // Commando by Gridwright (see README credits). 26 rows x 8 directions of 32px cells:
+  // idle 0-3, walk 4-9, shoot 10-11, roll 12-17, hurt 18-19, death 20-25.
+  // The last number is the on-screen size: 1 = 32 game pixels, 0.75 = 24. Change it to resize the hero.
+  player: makeManifest('/sprite/commando.png', 26, {
+    idle: clip([0, 1, 2, 3], 4),
+    walk: clip([4, 5, 6, 7, 8, 9], 10),
+    attack: clip([10, 11], 16, false),
+    dodge: clip([12, 13, 14, 15, 16, 17], 32, false),
+    hurt: clip([18, 19], 10, false),
+    death: clip([20, 21, 22, 23, 24, 25], 10, false),
+  }, 0.75),
   archer: makeManifest('/sprite/archer.svg', 7, {
     idle: clip([0], 4),
     walk: clip([1, 2, 3], 10),

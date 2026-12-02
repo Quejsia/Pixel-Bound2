@@ -1,4 +1,4 @@
-import { GameEngine, VIRTUAL_W, VIRTUAL_H } from './engine.js'
+import { GameEngine, WORLD_W, WORLD_H } from './engine.js'
 
 const WEAPONS = {
   pistol:  { label: 'PISTOL', damage: 9,  speed: 210, life: 1.2, interval: 0.28, pellets: 1, spread: 0,    critChance: 0.10, statuses: [] },
@@ -94,7 +94,7 @@ function makeBullet(engine, x, y, vx, vy, amount, meta, life) {
       this.x += this.vx * dt
       this.y += this.vy * dt
       this.life -= dt
-      if (this.life <= 0 || this.x < 0 || this.x > VIRTUAL_W || this.y < 0 || this.y > VIRTUAL_H) this.dead = true
+      if (this.life <= 0 || this.x < 0 || this.x > WORLD_W || this.y < 0 || this.y > WORLD_H) this.dead = true
     },
   }
 }
@@ -131,6 +131,19 @@ export class Phase1GameEngine extends GameEngine {
     this.getWeaponList = () => Object.keys(WEAPONS)
     this.getWeaponLabel = () => WEAPONS[this.player.weapon]?.label || this.player.weapon.toUpperCase()
     this.setScreenShakeEnabled = (enabled) => { this.__phase1ScreenShakeEnabled = !!enabled }
+
+    // Auto-aim needs this. It was missing, which froze the game on the first shot in AUTO mode.
+    this._nearestEnemy = () => {
+      const p = this.player
+      let best = null
+      let bestDist = Infinity
+      for (const e of this.enemies) {
+        if (e.dead) continue
+        const d = dist(p.x, p.y, e.x, e.y)
+        if (d < bestDist) { bestDist = d; best = e }
+      }
+      return best
+    }
 
     this._fireBullet = () => {
       const p = this.player
@@ -173,7 +186,10 @@ export class Phase1GameEngine extends GameEngine {
       for (const n of this.__phase1DamageNumbers) { n.life -= dt; n.y -= 10 * dt }
       this.__phase1DamageNumbers = this.__phase1DamageNumbers.filter((n) => n.life > 0)
       this.__phase1ScreenShake = Math.max(0, this.__phase1ScreenShake - dt * 10)
+      const boss = this.enemies.find((e) => e.type === 'boss' && !e.dead)
       if (this.onHud) this.onHud({
+        camera: { x: this.camera.x, y: this.camera.y },
+        isBossWave: !!boss, bossHp: boss ? Math.max(0, Math.ceil(boss.hp)) : null, bossMaxHp: boss ? boss.maxHp : null,
         hp: Math.ceil(this.player.hp), maxHp: this.player.maxHp, score: this.score, wave: this.wave,
         dodgeReady: this.player.dodgeCooldown <= 0, level: this.player.level, xp: this.player.xp,
         xpToNext: this.player.xpToNext, gold: this.player.gold, inventoryCount: this.inventory.length,
