@@ -38,6 +38,7 @@ export default function GameCanvas() {
   const engineRef = useRef(null)
   const rafRef = useRef(null)
   const lastHudUpdate = useRef(0)
+  const lastHudSig = useRef('')
   const mousePosRef = useRef({ x: 0, y: 0 })
   const mouseDownRef = useRef(false)
   const pcAimActiveRef = useRef(false)
@@ -54,6 +55,22 @@ export default function GameCanvas() {
   const [finalStats, setFinalStats] = useState({ score: 0, wave: 1, isNewHighScore: false })
   const [overlayTick, setOverlayTick] = useState(0)
   const [levelUpChoices, setLevelUpChoices] = useState(null)
+
+  // Add ?fps to the web address to see a live frames-per-second counter.
+  useEffect(() => {
+    if (!/[?&]fps\b/.test(window.location.search)) return undefined
+    const box = document.createElement('div')
+    box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;padding:2px 6px;background:rgba(0,0,0,.65);color:#7cff9b;font:12px monospace;pointer-events:none'
+    document.body.appendChild(box)
+    let frames = 0, last = performance.now(), raf = 0
+    const tick = (t) => {
+      frames++
+      if (t - last >= 500) { box.textContent = `${Math.round((frames * 1000) / (t - last))} FPS`; frames = 0; last = t }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); box.remove() }
+  }, [])
 
   useEffect(() => {
     audioManager.setSfxVolume(saveData.settings.sfxVolume)
@@ -101,7 +118,12 @@ export default function GameCanvas() {
     const engine = new RogueliteGameEngine({
       onHud: (data) => {
         const now = performance.now()
-        if (now - lastHudUpdate.current > HUD_UPDATE_INTERVAL) { lastHudUpdate.current = now; setHud(data) }
+        if (now - lastHudUpdate.current > HUD_UPDATE_INTERVAL) {
+          // Only re-render the page when something the HUD shows has actually changed.
+          const sig = `${data.hp}|${data.maxHp}|${data.score}|${data.wave}|${data.level}|${data.xp}|${data.gold}|${data.mana}|${data.bossHp}|${data.inventoryCount}|${data.weapon}|${data.combo}|${data.dodgeReady}|${Math.ceil(data.skillCooldowns?.nova || 0)}|${Math.ceil(data.skillCooldowns?.heal || 0)}`
+          if (sig === lastHudSig.current) return
+          lastHudSig.current = sig; lastHudUpdate.current = now; setHud(data)
+        }
       },
       onLevelUp: (choices) => setLevelUpChoices(choices),
       onGameOver: ({ score, wave }) => {
@@ -123,6 +145,7 @@ export default function GameCanvas() {
     setLoadoutOpen(false)
     setLevelUpChoices(null)
     engineRef.current = engine
+   
     engine.start()
     setPhase('playing')
   }, [autoAim, saveData.settings, selectedWeapon])
@@ -202,10 +225,8 @@ export default function GameCanvas() {
   const handleForge = useCallback((id) => { const result = engineRef.current?.forgeItem(id); setOverlayTick((t) => t + 1); return result }, [])
   const handleBuyShopItem = useCallback((slot) => { const result = engineRef.current?.buyShopItem(slot); setOverlayTick((t) => t + 1); return result }, [])
 
-  const damageNumbers = hud.damageNumbers || []
   return <div className={`game-root ${controlMode === 'pc' ? 'pc-mode' : ''}`}>
     <canvas ref={canvasRef} width={VIRTUAL_W} height={VIRTUAL_H} className="game-canvas" />
-    {phase === 'playing' && damageNumbers.map((n, i) => <div key={`${i}-${n.x}-${n.y}-${n.life}`} style={{ position: 'absolute', left: `${((n.x - hud.camera.x) / VIRTUAL_W) * 100}%`, top: `${((n.y - hud.camera.y) / VIRTUAL_H) * 100}%`, transform: 'translate(-50%,-50%)', pointerEvents: 'none', zIndex: 8, fontWeight: 900, fontSize: n.crit ? '18px' : '14px', color: n.crit ? '#ffd34d' : '#fff', textShadow: '2px 2px 0 #111', opacity: Math.min(1, n.life / 0.18) }}>{n.crit ? `CRIT ${n.value}` : n.value}</div>)}
     {phase === 'playing' && hud.combo > 1 && !levelUpChoices && <div className="combo-hud">{hud.combo} HIT COMBO</div>}
     {phase === 'playing' && <HUD {...hud} onPause={handlePause} />}
     {phase === 'playing' && !levelUpChoices && <div className="controls">

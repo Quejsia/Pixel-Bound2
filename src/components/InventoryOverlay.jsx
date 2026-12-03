@@ -1,3 +1,4 @@
+import FullscreenButton from './FullscreenButton.jsx'
 import { useState } from 'react'
 
 const RARITY_LABELS = {
@@ -48,6 +49,14 @@ export default function InventoryOverlay({ stats, inventory, equipment, shop, on
   return (
     <div className="overlay inventory-overlay">
       <h2 className="title inventory-title">PAUSED</h2>
+
+      <div className="pause-actions">
+        <button className="btn-primary" onClick={onResume}>RESUME</button>
+        <button className="btn-secondary" onClick={onOpenLoadout}>LOADOUT</button>
+        <button className="btn-secondary" onClick={onOpenSettings}>SETTINGS</button>
+        <FullscreenButton variant="text" />
+        <button className="btn-secondary" onClick={onClose}>QUIT TO MENU</button>
+      </div>
 
       <div className="stats-grid">
         <div className="stat-row"><span>Level</span><span>{stats.level}</span></div>
@@ -140,13 +149,6 @@ export default function InventoryOverlay({ stats, inventory, equipment, shop, on
           </div>
         </div>
       )}
-
-      <div className="overlay-btn-row">
-        <button className="btn-primary" onClick={onResume}>RESUME</button>
-        <button className="btn-secondary" onClick={onOpenLoadout}>LOADOUT</button>
-        <button className="btn-secondary" onClick={onOpenSettings}>SETTINGS</button>
-        <button className="btn-secondary" onClick={onClose}>QUIT TO MENU</button>
-      </div>
     </div>
   )
 }

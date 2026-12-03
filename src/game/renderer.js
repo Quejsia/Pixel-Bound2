@@ -40,8 +40,10 @@ export function render(ctx, engine) {
   const gridEndX = camX + VIRTUAL_W + 20
   const gridStartY = Math.floor(camY / 20) * 20
   const gridEndY = camY + VIRTUAL_H + 20
-  for (let x = gridStartX; x < gridEndX; x += 20) { ctx.beginPath(); ctx.moveTo(x, gridStartY); ctx.lineTo(x, gridEndY); ctx.stroke() }
-  for (let y = gridStartY; y < gridEndY; y += 20) { ctx.beginPath(); ctx.moveTo(gridStartX, y); ctx.lineTo(gridEndX, y); ctx.stroke() }
+  ctx.beginPath()
+  for (let x = gridStartX; x < gridEndX; x += 20) { ctx.moveTo(x, gridStartY); ctx.lineTo(x, gridEndY) }
+  for (let y = gridStartY; y < gridEndY; y += 20) { ctx.moveTo(gridStartX, y); ctx.lineTo(gridEndX, y) }
+  ctx.stroke()
 
   ctx.strokeStyle = PALETTE.worldBounds
   ctx.lineWidth = 2
@@ -79,14 +81,98 @@ export function render(ctx, engine) {
 
   if (!drawPlayerSprite(ctx, engine.player, engine, performance.now())) drawPlayer(ctx, engine.player)
 
-  if (engine._novaFx) {
-    const fx = engine._novaFx
-    const t = 1 - fx.life / fx.maxLife
-    ctx.save(); ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#7ce3ff'; ctx.lineWidth = 2
-    ctx.beginPath(); ctx.arc(fx.x, fx.y, fx.radius * t, 0, Math.PI * 2); ctx.stroke(); ctx.restore()
-  }
+  if (engine._novaFx) drawNova(ctx, engine._novaFx)
 
   drawPhase15Vfx(ctx, engine)
+  drawDamageNumbers(ctx, engine.__phase1DamageNumbers)
+  ctx.restore()
+}
+
+// Damage numbers are drawn on the canvas, so they always sit on the enemy and cost no page updates.
+function drawDamageNumbers(ctx, list) {
+  if (!list || !list.length) return
+  ctx.save()
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (const n of list) {
+    ctx.globalAlpha = Math.min(1, n.life / 0.18)
+    ctx.font = `bold ${n.crit ? 9 : 7}px monospace`
+    const text = n.crit ? `${n.value}!` : String(n.value)
+    ctx.fillStyle = '#111'
+    ctx.fillText(text, Math.round(n.x) + 1, Math.round(n.y) + 1)
+    ctx.fillStyle = n.crit ? '#ffd34d' : n.status ? '#9be28a' : '#fff'
+    ctx.fillText(text, Math.round(n.x), Math.round(n.y))
+  }
+  ctx.restore()
+}
+
+// Nova Blast: ground scorch, white flash, two shockwave rings, spinning rays, and flying sparks.
+function drawNova(ctx, fx) {
+  const t = 1 - fx.life / fx.maxLife            // 0 -> 1
+  const ease = 1 - Math.pow(1 - Math.min(1, t * 1.6), 3)
+  const r = fx.radius * ease
+  ctx.save()
+  ctx.translate(fx.x, fx.y)
+
+  // scorch mark on the ground that fades slowly
+  ctx.globalAlpha = Math.max(0, 0.35 * (1 - t))
+  ctx.fillStyle = '#0a1830'
+  ctx.beginPath(); ctx.ellipse(0, 0, fx.radius * 0.85, fx.radius * 0.6, 0, 0, Math.PI * 2); ctx.fill()
+
+  ctx.globalCompositeOperation = 'lighter'
+
+  // opening flash
+  if (t < 0.25) {
+    const k = 1 - t / 0.25
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, fx.radius * 0.55)
+    g.addColorStop(0, `rgba(255,255,255,${0.95 * k})`)
+    g.addColorStop(0.5, `rgba(124,227,255,${0.55 * k})`)
+    g.addColorStop(1, 'rgba(124,227,255,0)')
+    ctx.fillStyle = g
+    ctx.beginPath(); ctx.arc(0, 0, fx.radius * 0.55, 0, Math.PI * 2); ctx.fill()
+  }
+
+  // soft filled blast
+  const fill = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, Math.max(1, r))
+  fill.addColorStop(0, 'rgba(90,160,255,0)')
+  fill.addColorStop(0.8, `rgba(90,200,255,${0.28 * (1 - t)})`)
+  fill.addColorStop(1, `rgba(190,245,255,${0.5 * (1 - t)})`)
+  ctx.fillStyle = fill
+  ctx.beginPath(); ctx.arc(0, 0, Math.max(1, r), 0, Math.PI * 2); ctx.fill()
+
+  // spinning rays
+  ctx.save()
+  ctx.rotate(fx.seed + t * 2.2)
+  ctx.globalAlpha = Math.max(0, 0.9 * (1 - t))
+  ctx.strokeStyle = '#bff3ff'
+  ctx.lineWidth = 1.5
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2
+    const inner = r * 0.35, outer = r * (i % 2 ? 0.8 : 1.0)
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner); ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer); ctx.stroke()
+  }
+  ctx.restore()
+
+  // two shockwave rings (the second one trails the first)
+  for (let ring = 0; ring < 2; ring++) {
+    const rt = Math.max(0, Math.min(1, t * 1.6 - ring * 0.25))
+    if (rt <= 0) continue
+    const rr = fx.radius * (1 - Math.pow(1 - rt, 3))
+    ctx.globalAlpha = Math.max(0, (1 - rt)) * (ring ? 0.6 : 1)
+    ctx.strokeStyle = ring ? '#7aa8ff' : '#e8fbff'
+    ctx.lineWidth = ring ? 2 : 3
+    ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke()
+  }
+
+  // sparks flying outward
+  ctx.globalAlpha = Math.max(0, 1 - t)
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 1
+  for (const s of fx.sparks) {
+    const d = s.sp * t * fx.maxLife * 1.4
+    const x = Math.cos(s.a) * d, y = Math.sin(s.a) * d
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(s.a) * s.len, y - Math.sin(s.a) * s.len); ctx.stroke()
+  }
   ctx.restore()
 }
 

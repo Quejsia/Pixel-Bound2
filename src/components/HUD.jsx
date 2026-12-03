@@ -1,3 +1,5 @@
+import FullscreenButton from './FullscreenButton.jsx'
+
 export default function HUD({ hp, maxHp, score, wave, level, xp, xpToNext, gold, mana, maxMana, isBossWave, bossHp, bossMaxHp, onPause }) {
   const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100))
   const manaPct = maxMana ? Math.max(0, Math.min(100, (mana / maxMana) * 100)) : 0
@@ -23,6 +25,7 @@ export default function HUD({ hp, maxHp, score, wave, level, xp, xpToNext, gold,
         >
           ☰
         </button>
+        <FullscreenButton />
         <div className="hud-stat">
           <span className="hud-stat-label">WAVE</span>
           <span className="wave-text">{wave}</span>

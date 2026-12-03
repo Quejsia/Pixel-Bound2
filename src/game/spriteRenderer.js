@@ -1,4 +1,4 @@
-import { SpriteAnimator, SPRITE_MANIFESTS, getDirection8, preloadSprites, getOrCreateSpriteAnimator } from './spriteAnimator.js'
+import { SpriteAnimator, SPRITE_MANIFESTS, getDirection8, getPlayerDirection8, preloadSprites, getOrCreateSpriteAnimator } from './spriteAnimator.js'
 
 const animators = new WeakMap()
 const animatorPromises = new WeakMap()
@@ -46,26 +46,58 @@ function updateAnimator(animator, entity, state, dx, dy, now) {
   animator.update(now - previous)
 }
 
-export function drawPlayerSprite(ctx, player, engine, now = performance.now()) {
-  const key = 'player'
-  const animator = getAnimator(player, key)
-  if (!animator) {
-    requestAnimator(player, key)
-    return false
+// ---- Hero: legs and upper body are separate sprites, so walking one way and shooting another works.
+const rigs = new WeakMap()
+
+function getRig(player) {
+  let rig = rigs.get(player)
+  if (rig === undefined) {
+    rig = null
+    rigs.set(player, { loading: true })
+    Promise.all([getOrCreateSpriteAnimator(player, 'playerLegs'), getOrCreateSpriteAnimator(player, 'playerUpper')])
+      .then(([legs, upper]) => { if (legs && upper) rigs.set(player, { legs, upper, last: performance.now(), shootUntil: 0 }) })
+      .catch((error) => console.error('[Pixel-Bound] Hero sprites failed to load', error))
+    return null
   }
+  return rig.legs ? rig : null
+}
 
-  const moving = Math.hypot(engine?.moveVec?.x || 0, engine?.moveVec?.y || 0) > 0.08
-  let state = 'idle'
-  if (player.dodgeDuration > 0) state = 'dodge'
-  else if (player.hitFlash > 0) state = 'hurt'
-  else if (player.shootCooldown > 0 && player.shootInterval > 0 && player.shootCooldown > player.shootInterval * 0.55) state = 'attack'
-  else if (moving) state = 'walk'
+export function drawPlayerSprite(ctx, player, engine, now = performance.now()) {
+  const rig = getRig(player)
+  if (!rig) return false
 
-  updateAnimator(animator, player, state, player.facing?.x || 0, player.facing?.y || 1, now)
+  const dt = now - rig.last
+  rig.last = now
+  const mx = engine?.moveVec?.x || 0
+  const my = engine?.moveVec?.y || 0
+  const moving = Math.hypot(mx, my) > 0.08
+
+  // Legs point the way you walk.
+  const moveDir = getPlayerDirection8(mx, my)
+  if (moveDir) rig.legs.setDirection(moveDir)
+  rig.legs.play(moving ? 'walk' : 'idle')
+  rig.legs.update(dt)
+
+  // Upper body points where you last fired (for a moment), otherwise the way you walk.
+  if (player.shotAt && player.shotAt !== rig.lastShot) {
+    rig.lastShot = player.shotAt
+    rig.shootUntil = now + 380
+    rig.upper.play('shoot', { restart: true })
+  }
+  const aiming = now < rig.shootUntil
+  const aim = aiming ? player.aimDir : null
+  const upperDir = aim ? getPlayerDirection8(aim.x, aim.y) : (moveDir || getPlayerDirection8(player.facing?.x || 0, player.facing?.y || 0))
+  if (upperDir) rig.upper.setDirection(upperDir)
+  if (!aiming && rig.upper.state === 'shoot' && rig.upper.finished) rig.upper.play('idle')
+  rig.upper.update(dt)
 
   const flashing = player.invulnerable > 0 && Math.floor(now / 80) % 2 === 0
-  const bob = moving && state === 'walk' ? Math.sin(now * 0.018) * 0.6 : 0
-  animator.draw(ctx, player.x, player.y, { bob, alpha: flashing ? 0.45 : 1 })
+  const alpha = flashing ? 0.45 : 1
+  const bob = moving ? Math.sin(now * 0.018) * 0.4 : 0
+  rig.legs.draw(ctx, player.x, player.y, { alpha })
+  rig.upper.draw(ctx, player.x, player.y, { alpha, bob })
+  // The direction the art is actually showing, so bullets leave from the drawn gun.
+  player.drawnAimDir = rig.upper.direction
   return true
 }
 

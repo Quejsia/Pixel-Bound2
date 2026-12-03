@@ -41,6 +41,10 @@ class AudioManager {
 
   _tone({ frequency = 440, duration = 0.08, type = 'square', volume = 0.12, endFrequency = null } = {}) {
     if (!this._ensureContext() || this.sfxVolume <= 0) return
+    // Cap simultaneous sounds so a big fight cannot flood the phone's audio.
+    this._voices = this._voices || 0
+    if (this._voices >= 12) return
+    this._voices++
     const now = this.ctx.currentTime
     const osc = this.ctx.createOscillator()
     const gain = this.ctx.createGain()
@@ -52,6 +56,7 @@ class AudioManager {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
     osc.connect(gain)
     gain.connect(this.master)
+    osc.onended = () => { this._voices = Math.max(0, this._voices - 1) }
     osc.start(now)
     osc.stop(now + duration + 0.01)
   }
@@ -64,6 +69,11 @@ class AudioManager {
     this._tone({ frequency, endFrequency: frequency * 1.45, duration: 0.12, type: 'triangle', volume: 0.1 })
   }
   death() { this._tone({ frequency: 220, endFrequency: 70, duration: 0.28, type: 'sawtooth', volume: 0.12 }) }
+  nova() {
+    this._tone({ frequency: 90, endFrequency: 40, duration: 0.45, type: 'sine', volume: 0.22 })
+    this._tone({ frequency: 300, endFrequency: 1200, duration: 0.3, type: 'triangle', volume: 0.12 })
+    this._tone({ frequency: 800, endFrequency: 200, duration: 0.5, type: 'sawtooth', volume: 0.05 })
+  }
   skill() { this._tone({ frequency: 240, endFrequency: 760, duration: 0.2, type: 'triangle', volume: 0.12 }) }
 
   startBgm() {

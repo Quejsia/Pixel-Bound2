@@ -28,6 +28,16 @@ export const SPRITE_MANIFESTS = {
     hurt: clip([18, 19], 10, false),
     death: clip([20, 21, 22, 23, 24, 25], 10, false),
   }, 0.75),
+  // Layered hero: legs follow where you walk, upper body follows where you aim.
+  // Cells are 32px; rows listed in the clips below.
+  playerLegs: makeManifest('/sprite/commando_legs.png', 7, {
+    idle: clip([0], 4),
+    walk: clip([1, 2, 3, 4, 5, 6], 12),
+  }, 0.75),
+  playerUpper: makeManifest('/sprite/commando_upper.png', 6, {
+    idle: clip([0, 1, 2, 3], 4),
+    shoot: clip([4, 5], 16, false),
+  }, 0.75),
   archer: makeManifest('/sprite/archer.svg', 7, {
     idle: clip([0], 4),
     walk: clip([1, 2, 3], 10),
@@ -63,6 +73,15 @@ export function getDirection8(dx, dy) {
   const octant = Math.round(Math.atan2(dy, dx) / (Math.PI / 4))
   const wrapped = ((octant % 8) + 8) % 8
   return ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'][wrapped]
+}
+
+// The Commando sheets are drawn from true top-down, so up on screen is the N column.
+// (getDirection8 above is mirrored on purpose for the old enemy art. Do not use it for the hero.)
+const PLAYER_DIRS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']
+export function getPlayerDirection8(dx, dy) {
+  if (Math.hypot(dx, dy) < 0.001) return null
+  const octant = Math.round(Math.atan2(dy, dx) / (Math.PI / 4))
+  return PLAYER_DIRS[((octant % 8) + 8) % 8]
 }
 
 export function resolveSpriteProfile(manifest) {

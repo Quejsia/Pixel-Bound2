@@ -1,4 +1,5 @@
 import { GameEngine, WORLD_W, WORLD_H } from './engine.js'
+import { muzzlePosition, playerDirectionFromVector } from './muzzle.js'
 
 const WEAPONS = {
   pistol:  { label: 'PISTOL', damage: 9,  speed: 210, life: 1.2, interval: 0.28, pellets: 1, spread: 0,    critChance: 0.10, statuses: [] },
@@ -153,6 +154,7 @@ export class Phase1GameEngine extends GameEngine {
       if (this.autoAim) {
         const target = this._nearestEnemy()
         if (!target) return
+        this.__lastTarget = target
         const d = dist(p.x, p.y, target.x, target.y) || 1
         dx = (target.x - p.x) / d
         dy = (target.y - p.y) / d
@@ -161,7 +163,15 @@ export class Phase1GameEngine extends GameEngine {
         if (len < 0.2) return
         dx /= len; dy /= len
       }
-      p.facing.x = dx; p.facing.y = dy
+      p.aimDir = { x: dx, y: dy }
+      p.shotAt = performance.now()
+      // Bullets leave from the gun tip of the sprite direction that is drawn, not from the body centre.
+      const muzzle = muzzlePosition(p, playerDirectionFromVector(dx, dy))
+      if (this.autoAim && this.__lastTarget) {
+        const t = this.__lastTarget
+        const md = dist(muzzle.x, muzzle.y, t.x, t.y)
+        if (md > 6) { dx = (t.x - muzzle.x) / md; dy = (t.y - muzzle.y) / md }
+      }
       const baseAngle = Math.atan2(dy, dx)
       for (let i = 0; i < weapon.pellets; i++) {
         const t = weapon.pellets === 1 ? 0 : i / (weapon.pellets - 1) - 0.5
@@ -173,7 +183,7 @@ export class Phase1GameEngine extends GameEngine {
         }
         const critMultiplier = crit ? 2 * (p.critDamageMultiplier || 1) : 1
         const amount = weapon.damage * p.attackMultiplier * critMultiplier
-        this.bullets.push(makeBullet(this, p.x, p.y, Math.cos(angle) * weapon.speed, Math.sin(angle) * weapon.speed, amount, { crit, status }, weapon.life))
+        this.bullets.push(makeBullet(this, muzzle.x, muzzle.y, Math.cos(angle) * weapon.speed, Math.sin(angle) * weapon.speed, amount, { crit, status }, weapon.life))
       }
     }
 
