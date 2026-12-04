@@ -3,7 +3,7 @@ import FullscreenButton from './FullscreenButton.jsx'
 export default function StartScreen({ onStart, autoAim, onToggleAutoAim }) {
   return (
     <div className="overlay">
-      <h1 className="title">PIXEL SHOOTER RPG</h1>
+      <h1 className="title">PIXEL-BOUND2</h1>
       <p className="subtitle">Top-down shooter RPG</p>
       <button className="btn-primary" onClick={onStart}>START GAME</button>
       <button className="btn-secondary" onClick={onToggleAutoAim}>

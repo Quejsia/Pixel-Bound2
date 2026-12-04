@@ -1,4 +1,4 @@
-# Pixel Shooter RPG — Phase 1 / Step 2
+# Pixel-Bound2 — Phase 1 / Step 2
 
 A 2D pixel-art top-down shooter built with React + Canvas, designed for web and mobile (wrap with Capacitor later for native Android/iOS builds).
 
