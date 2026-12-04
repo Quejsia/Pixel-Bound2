@@ -89,4 +89,5 @@ Upgrades are intentionally **run-only**. They reset when the player starts a new
 The simulation and Canvas renderer are intentionally kept independent of React's render cycle. The game targets low-end phones by using a 320x180 virtual canvas, crisp nearest-neighbor scaling, lightweight entities, and no external audio dependency.
 
 ## Credits
+- Enemy sprites (goblin, skeleton and archer roles use the kit's zombie and drone): *Gridwright Twin-Stick Shooter Kit*, art by Gridwright (https://gridwrightstudio.itch.io).
 - Hero sprites: Commando from the *Gridwright Twin-Stick Shooter Kit* by Gridwright (https://gridwrightstudio.itch.io), used under the kit's license (commercial use allowed with credit; do not redistribute the art as an asset pack).

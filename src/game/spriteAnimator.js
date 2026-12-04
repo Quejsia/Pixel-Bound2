@@ -13,6 +13,17 @@ const makeManifest = (src, rows, animations, renderScale) => ({
 
 const clip = (rows, fps, loop = true) => ({ rows, fps, loop })
 
+const kitEnemy = (src, scale) => ({
+  ...makeManifest(src, 16, {
+    idle: clip([0], 4),
+    walk: clip([1, 2, 3, 4], 9),
+    attack: clip([5, 6, 7, 8], 12, false),
+    hurt: clip([9], 10, false),
+    death: clip([10, 11, 12, 13, 14, 15], 10, false),
+  }, scale),
+  trueDirections: true,
+})
+
 // The sprite sheet layout is generated as 8 directional columns with animation rows. The loader
 // falls back to the native square cell height when an older 1536x1536 atlas is
 // supplied, while keeping these logical animation rows unchanged.
@@ -38,27 +49,12 @@ export const SPRITE_MANIFESTS = {
     idle: clip([0, 1, 2, 3], 4),
     shoot: clip([4, 5], 16, false),
   }, 0.75),
-  archer: makeManifest('/sprite/archer.svg', 7, {
-    idle: clip([0], 4),
-    walk: clip([1, 2, 3], 10),
-    attack: clip([4], 12, false),
-    hurt: clip([5], 10, false),
-    death: clip([6], 10, false),
-  }, 0.30),
-  goblin: makeManifest('/sprite/goblin.svg', 6, {
-    idle: clip([0], 4),
-    walk: clip([1, 2], 9),
-    attack: clip([3], 12, false),
-    hurt: clip([4], 10, false),
-    death: clip([5], 10, false),
-  }, 0.27),
-  skeleton: makeManifest('/sprite/skeleton.svg', 6, {
-    idle: clip([0], 4),
-    walk: clip([1, 2], 9),
-    attack: clip([3], 12, false),
-    hurt: clip([4], 10, false),
-    death: clip([5], 10, false),
-  }, 0.27),
+  // Enemies from the Gridwright kit (true top-down art, so trueDirections is on).
+  // Rows: idle 0, walk 1-4, attack 5-8, hurt 9 (white flash), death 10-15.
+  // The last number is the on-screen size: 1 = 32 game pixels.
+  archer: kitEnemy('/sprite/enemy_drone.png', 0.72),
+  goblin: kitEnemy('/sprite/enemy_zombie.png', 0.7),
+  skeleton: kitEnemy('/sprite/enemy_zombie_dark.png', 0.85),
   slime: makeManifest('/sprite/slime.svg', 6, {
     idle: clip([0], 5),
     walk: clip([1, 2], 10),

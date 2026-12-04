@@ -38,7 +38,8 @@ function updateAnimator(animator, entity, state, dx, dy, now) {
   const previous = lastTimes.get(entity) ?? now
   lastTimes.set(entity, now)
 
-  const direction = getDirection8(dx, dy)
+  // Old SVG enemy sheets were drawn around a mirrored direction order. The kit art uses true directions.
+  const direction = animator.manifest?.trueDirections ? getPlayerDirection8(dx, dy) : getDirection8(dx, dy)
   if (direction) animator.setDirection(direction)
 
   const oneShot = state === 'attack' || state === 'dodge' || state === 'hurt' || state === 'death'
