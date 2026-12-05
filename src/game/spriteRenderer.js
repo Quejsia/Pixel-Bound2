@@ -119,7 +119,7 @@ export function drawEnemySprite(ctx, enemy, player, now = performance.now()) {
   let state = 'idle'
   if (enemy.hitFlash > 0) state = 'hurt'
   else if (enemy.type === 'archer' && enemy.shootCooldown > enemy.shootInterval * 0.72) state = 'attack'
-  else if ((enemy.type === 'goblin' || enemy.type === 'skeleton') && distance < enemy.radius + player.radius + 8) state = 'attack'
+  else if ((enemy.type === 'goblin' || enemy.type === 'skeleton' || enemy.type === 'slime') && distance < enemy.radius + player.radius + 8) state = 'attack'
   else if (distance > 0.5) state = 'walk'
 
   updateAnimator(animator, enemy, state, dx, dy, now)
@@ -130,6 +130,14 @@ export function drawEnemySprite(ctx, enemy, player, now = performance.now()) {
 
   animator.draw(ctx, enemy.x, enemy.y, { bob })
   return true
+}
+
+// A killed enemy stays on the floor for a moment and plays its death animation, then fades out.
+export function drawCorpseSprite(ctx, enemy, player, now) {
+  const animator = getAnimator(enemy)
+  if (!animator) return
+  updateAnimator(animator, enemy, 'death', player.x - enemy.x, player.y - enemy.y, now)
+  animator.draw(ctx, enemy.x, enemy.y, { alpha: Math.max(0, Math.min(1, enemy.corpseT / 0.3)) })
 }
 
 export { SpriteAnimator }

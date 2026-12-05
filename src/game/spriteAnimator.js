@@ -59,11 +59,11 @@ export const SPRITE_MANIFESTS = {
   // Rows: idle 0-3, walk 4-7, attack 8-11, hurt 12-15, death 16-19.
   slime: makeManifest('/sprite/enemy_slime.png', 20, {
     idle: clip([0, 1, 2, 3], 5),
-    walk: clip([4, 5, 6, 7], 9),
+    walk: clip([0, 1, 2, 3], 8),   // the drawn walk frames have no eyes (looked like blinking), so reuse the idle frames; the hop comes from the bob
     attack: clip([8, 9, 10, 11], 10, false),
-    hurt: clip([12, 13, 14, 15], 12, false),
+    hurt: clip([14, 13], 18, false),   // droplets first, then eyes squeezed shut (a hit only lasts ~0.12s)
     death: clip([16, 17, 18, 19], 8, false),
-  }, 0.9),
+  }, 0.75),
 }
 
 export function getDirection8(dx, dy) {

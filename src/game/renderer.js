@@ -1,6 +1,6 @@
 import { VIRTUAL_W, VIRTUAL_H, WORLD_W, WORLD_H } from './engine.js'
 import { PHASE1_5_VFX_ATLAS } from './phase1_5_vfx_atlas.js'
-import { drawPlayerSprite, drawEnemySprite } from './spriteRenderer.js'
+import { drawPlayerSprite, drawEnemySprite, drawCorpseSprite } from './spriteRenderer.js'
 
 const PALETTE = {
   bgTop: '#1b1330', bgBottom: '#0d0a1a', floorLine: '#2a2050', player: '#7ce3ff', playerDark: '#2fb6d9',
@@ -78,6 +78,8 @@ export function render(ctx, engine) {
   ctx.globalAlpha = 1
 
   for (const pk of engine.pickups) if (seen(pk.x, pk.y, 12)) drawPickup(ctx, pk)
+
+  if (engine.corpses) for (const c of engine.corpses) if (seen(c.x, c.y, 48)) drawCorpseSprite(ctx, c, engine.player, performance.now())
 
   for (const e of engine.enemies) {
     if (!seen(e.x, e.y, 48)) continue
