@@ -94,3 +94,4 @@ The simulation and Canvas renderer are intentionally kept independent of React's
 
 ## Credits
 - Boss ("Brute"): "Top-Down Boss Enemy, Animated" by 10KStudios — https://10kstudios.itch.io/top-down-boss-enemy-animated (free for commercial/personal use; not for resale or redistribution).
+- Slime: pixel art generated with Google Gemini, cleaned and cut into frames for this game.

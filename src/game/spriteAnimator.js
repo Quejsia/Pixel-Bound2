@@ -38,30 +38,32 @@ export const SPRITE_MANIFESTS = {
     dodge: clip([12, 13, 14, 15, 16, 17], 32, false),
     hurt: clip([18, 19], 10, false),
     death: clip([20, 21, 22, 23, 24, 25], 10, false),
-  }, 0.75),
+  }, 0.9),
   // Layered hero: legs follow where you walk, upper body follows where you aim.
   // Cells are 32px; rows listed in the clips below.
   playerLegs: makeManifest('/sprite/commando_legs.png', 7, {
     idle: clip([0], 4),
     walk: clip([1, 2, 3, 4, 5, 6], 12),
-  }, 0.75),
+  }, 0.9),
   playerUpper: makeManifest('/sprite/commando_upper.png', 6, {
     idle: clip([0, 1, 2, 3], 4),
     shoot: clip([4, 5], 16, false),
-  }, 0.75),
+  }, 0.9),
   // Enemies from the Gridwright kit (true top-down art, so trueDirections is on).
   // Rows: idle 0, walk 1-4, attack 5-8, hurt 9 (white flash), death 10-15.
   // The last number is the on-screen size: 1 = 32 game pixels.
   archer: kitEnemy('/sprite/enemy_drone.png', 0.72),
   goblin: kitEnemy('/sprite/enemy_zombie.png', 0.7),
   skeleton: kitEnemy('/sprite/enemy_zombie_dark.png', 0.85),
-  slime: makeManifest('/sprite/slime.svg', 6, {
-    idle: clip([0], 5),
-    walk: clip([1, 2], 10),
-    attack: clip([3], 12, false),
-    hurt: clip([4], 12, false),
-    death: clip([5], 10, false),
-  }, 0.27),
+  // Slime: AI-generated (Google Gemini) art, cut into 4 frames per animation. Same picture in all 8 columns.
+  // Rows: idle 0-3, walk 4-7, attack 8-11, hurt 12-15, death 16-19.
+  slime: makeManifest('/sprite/enemy_slime.png', 20, {
+    idle: clip([0, 1, 2, 3], 5),
+    walk: clip([4, 5, 6, 7], 9),
+    attack: clip([8, 9, 10, 11], 10, false),
+    hurt: clip([12, 13, 14, 15], 12, false),
+    death: clip([16, 17, 18, 19], 8, false),
+  }, 0.9),
 }
 
 export function getDirection8(dx, dy) {
