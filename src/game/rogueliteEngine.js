@@ -55,7 +55,7 @@ export class RogueliteGameEngine extends AudioPhaseGameEngine {
     if (this.pendingLevelUps <= 0) return
     this.awaitingUpgrade = true
     this.currentUpgradeChoices = pickChoices(3).map(({ apply, ...choice }) => choice)
-    audioManager.skill()
+    audioManager.levelUp()
     this.stop()
     if (this.onLevelUp) this.onLevelUp(this.currentUpgradeChoices)
   }

@@ -6,6 +6,8 @@ export class AudioPhaseGameEngine extends Phase1_5GameEngine {
   constructor(options) {
     super(options)
     this.__audioDamageCount = 0
+    this.__audioEnemies = new Set()
+    this.__audioBossWave = false
   }
 
   _fireBullet() {
@@ -32,7 +34,19 @@ export class AudioPhaseGameEngine extends Phase1_5GameEngine {
 
   _update(dt) {
     const before = this.__phase1DamageNumbers?.length || 0
+    const hpBefore = this.player.hp
     super._update(dt)
+    // Hero took damage (and is still alive; death has its own sound).
+    if (this.player.hp < hpBefore && this.player.hp > 0) audioManager.heroHurt()
+    // Any enemy that was here last frame and is gone now has died.
+    const now = new Set(this.enemies)
+    let killed = 0
+    for (const e of this.__audioEnemies) if (!now.has(e)) killed++
+    this.__audioEnemies = now
+    if (killed > 0) audioManager.enemyDeath()
+    // Boss wave just started.
+    if (this.isBossWave && !this.__audioBossWave) audioManager.bossWarn()
+    this.__audioBossWave = this.isBossWave
     const after = this.__phase1DamageNumbers?.length || 0
     if (after > before) {
       const recent = this.__phase1DamageNumbers.slice(Math.max(0, before))
