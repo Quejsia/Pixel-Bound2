@@ -252,6 +252,7 @@ export default function GameCanvas() {
     {phase === 'playing' && paused && loadoutOpen && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBack={() => setLoadoutOpen(false)} />}
     {phase === 'start' && <StartScreen onStart={() => setPhase('loadout')} autoAim={autoAim} onToggleAutoAim={handleToggleAutoAim} saveData={saveData} />}
     {phase === 'loadout' && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBegin={beginGame} onBack={() => setPhase('start')} />}
-    {phase === 'gameover' && <GameOverScreen score={finalStats.score} wave={finalStats.wave} isNewHighScore={finalStats.isNewHighScore} onRestart={handleRestart} onMenu={handleQuitToMenu} />}
+    {phase === 'gameover' && !loadoutOpen && <GameOverScreen score={finalStats.score} wave={finalStats.wave} isNewHighScore={finalStats.isNewHighScore} onRestart={handleRestart} onMenu={handleQuitToMenu} onLoadout={() => setLoadoutOpen(true)} />}
+    {phase === 'gameover' && loadoutOpen && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBegin={handleRestart} onBack={() => setLoadoutOpen(false)} />}
   </div>
 }

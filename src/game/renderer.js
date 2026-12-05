@@ -96,6 +96,7 @@ export function render(ctx, engine) {
   if (!drawPlayerSprite(ctx, engine.player, engine, performance.now())) drawPlayer(ctx, engine.player)
 
   if (engine._novaFx) drawNova(ctx, engine._novaFx)
+  if (engine._healFx) drawHeal(ctx, engine._healFx, engine.player)
 
   drawPhase15Vfx(ctx, engine)
   drawDamageNumbers(ctx, engine.__phase1DamageNumbers)
@@ -121,6 +122,37 @@ function drawDamageNumbers(ctx, list) {
 }
 
 // Nova Blast: ground scorch, white flash, two shockwave rings, spinning rays, and flying sparks.
+function drawHeal(ctx, fx, p) {
+  const t = 1 - fx.life / fx.maxLife
+  ctx.save()
+  ctx.translate(Math.round(p.x), Math.round(p.y))
+  ctx.globalCompositeOperation = 'lighter'
+  // soft green glow that fades out
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 34)
+  g.addColorStop(0, 'rgba(120,255,170,' + (0.55 * (1 - t)) + ')'); g.addColorStop(1, 'rgba(120,255,170,0)')
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill()
+  // two rings spreading out
+  for (let k = 0; k < 2; k++) {
+    const tt = Math.max(0, Math.min(1, (t - k * 0.18) / 0.6)); if (tt <= 0 || tt >= 1) continue
+    ctx.globalAlpha = 0.9 * (1 - tt); ctx.strokeStyle = k ? '#d6ffe6' : '#5dffa0'; ctx.lineWidth = 2.2 - tt
+    ctx.beginPath(); ctx.arc(0, 0, 6 + 44 * tt, 0, Math.PI * 2); ctx.stroke()
+  }
+  // little plus signs floating up
+  ctx.fillStyle = '#9dffc4'
+  for (const q of fx.parts) {
+    const tt = t - q.ph; if (tt <= 0 || tt >= 0.65) continue
+    const u = tt / 0.65, x = Math.cos(q.a) * q.r, y = Math.sin(q.a) * q.r * 0.6 - q.sp * u * 1.6
+    ctx.globalAlpha = 0.95 * (1 - u)
+    const s = q.s; ctx.fillRect(Math.round(x - s / 2), Math.round(y - s * 1.5), s, s * 3); ctx.fillRect(Math.round(x - s * 1.5), Math.round(y - s / 2), s * 3, s)
+  }
+  // number that rises above the hero
+  if (fx.amt > 0) {
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, (1 - t) * 2)
+    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#04210f'
+    const ty = -18 - 16 * t; ctx.strokeText('+' + fx.amt, 0, ty); ctx.fillStyle = '#7dffb0'; ctx.fillText('+' + fx.amt, 0, ty)
+  }
+  ctx.restore()
+}
 function drawNova(ctx, fx) {
   const t = 1 - fx.life / fx.maxLife            // 0 -> 1
   const ease = 1 - Math.pow(1 - Math.min(1, t * 1.6), 3)
@@ -247,7 +279,7 @@ function drawBoss(ctx,e){const r=e.radius;const im0=bossImgs.idle;if(!(im0&&im0.
 let sheet='walk',f=0;const t=e.animT||0;
 if(e.state==='telegraph'){const p=1-Math.max(0,e.stateTimer)/(e.telegraphMax||1);if(e.telegraphType==='stomp'){sheet='stomp';f=Math.min(12,Math.floor(p*12))}else if(e.telegraphType==='charge'){sheet='swipe';f=Math.min(4,Math.floor(p*5))}else{sheet='idle';f=Math.floor(t*8)%7}}
 else if(e.state==='charge'){sheet='swipe';f=5+Math.min(4,Math.floor((1-Math.max(0,e.chargeTimer)/0.6)*5))}
-else{sheet='walk';f=Math.floor(t*12)%10}
+else{sheet='walk';f=Math.floor(t*9)%10}
 const im=bossImgs[sheet];if(!(im&&im.complete&&im.naturalWidth)){drawBossFallback(ctx,e);return}
 const n=BOSS_SHEETS[sheet][1];f=Math.min(f,n-1);
 if(e.state==='telegraph'&&e.telegraphType==='stomp'){const p=1-Math.max(0,e.stateTimer)/(e.telegraphMax||1);ctx.save();ctx.globalAlpha=.18+.22*p;ctx.fillStyle='#ff3b4f';ctx.beginPath();ctx.arc(Math.round(e.x),Math.round(e.y+4),48,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle='#ff5c7a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(Math.round(e.x),Math.round(e.y+4),48*p,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#ffb3bd';ctx.beginPath();ctx.arc(Math.round(e.x),Math.round(e.y+4),48,0,Math.PI*2);ctx.stroke();ctx.restore()}

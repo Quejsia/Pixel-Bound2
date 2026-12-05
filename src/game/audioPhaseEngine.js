@@ -23,7 +23,7 @@ export class AudioPhaseGameEngine extends Phase1_5GameEngine {
 
   useSkill(key) {
     const result = super.useSkill(key)
-    if (result?.ok) { if (key === 'nova') audioManager.nova(); else audioManager.skill() }
+    if (result?.ok) { if (key === 'nova') audioManager.nova(); else if (key === 'heal') audioManager.heal(); else audioManager.skill() }
     return result
   }
 

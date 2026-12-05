@@ -108,6 +108,10 @@ class AudioManager {
     this._tone({ frequency: 300, endFrequency: 1200, duration: 0.3, type: 'triangle', volume: 0.12 })
     this._tone({ frequency: 800, endFrequency: 200, duration: 0.5, type: 'sawtooth', volume: 0.05 })
   }
+  heal() {
+    ;[523, 659, 784, 1047].forEach((f, i) => this._tone({ frequency: f, duration: 0.28, type: 'sine', volume: 0.11, delay: i * 0.08 }))
+    this._tone({ frequency: 196, endFrequency: 330, duration: 0.5, type: 'sine', volume: 0.12 })
+  }
   skill() { this._tone({ frequency: 240, endFrequency: 760, duration: 0.2, type: 'triangle', volume: 0.12 }) }
 
   startBgm() {
