@@ -81,9 +81,14 @@ export default function GameCanvas() {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
-    const loop = () => {
+    let lastDraw = 0
+    const loop = (now) => {
       const engine = engineRef.current
-      if (engine) {
+      // 90/120 Hz phones call this far more often than needed. Draw at most ~60 times a second,
+      // and only ~10 times a second while the game is paused (nothing is moving).
+      const gap = engine && engine.running ? 14 : 100
+      if (engine && now - lastDraw >= gap) {
+        lastDraw = now
         render(ctx, engine)
         if (pcAimActiveRef.current) {
           const { x: vx, y: vy } = clientToVirtual(mousePosRef.current.x, mousePosRef.current.y, canvas)
@@ -228,6 +233,7 @@ export default function GameCanvas() {
   return <div className={`game-root ${controlMode === 'pc' ? 'pc-mode' : ''}`}>
     <canvas ref={canvasRef} width={VIRTUAL_W} height={VIRTUAL_H} className="game-canvas" />
     {phase === 'playing' && hud.combo > 1 && !levelUpChoices && <div className="combo-hud">{hud.combo} HIT COMBO</div>}
+    {phase === 'playing' && hud.maxHp > 0 && hud.hp / hud.maxHp < 0.3 && <div className="low-hp-vignette" aria-hidden="true" />}
     {phase === 'playing' && <HUD {...hud} onPause={handlePause} />}
     {phase === 'playing' && !levelUpChoices && <div className="controls">
       {controlMode === 'mobile' && <Joystick onChange={handleMove} />}
@@ -246,6 +252,6 @@ export default function GameCanvas() {
     {phase === 'playing' && paused && loadoutOpen && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBack={() => setLoadoutOpen(false)} />}
     {phase === 'start' && <StartScreen onStart={() => setPhase('loadout')} autoAim={autoAim} onToggleAutoAim={handleToggleAutoAim} saveData={saveData} />}
     {phase === 'loadout' && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBegin={beginGame} onBack={() => setPhase('start')} />}
-    {phase === 'gameover' && <GameOverScreen score={finalStats.score} wave={finalStats.wave} isNewHighScore={finalStats.isNewHighScore} onRestart={handleRestart} />}
+    {phase === 'gameover' && <GameOverScreen score={finalStats.score} wave={finalStats.wave} isNewHighScore={finalStats.isNewHighScore} onRestart={handleRestart} onMenu={handleQuitToMenu} />}
   </div>
 }

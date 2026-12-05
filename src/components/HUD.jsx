@@ -1,64 +1,68 @@
+import { useEffect, useState } from 'react'
 import FullscreenButton from './FullscreenButton.jsx'
 
+const pct = (value, max) => (max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0)
+
 export default function HUD({ hp, maxHp, score, wave, level, xp, xpToNext, gold, mana, maxMana, isBossWave, bossHp, bossMaxHp, onPause }) {
-  const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100))
-  const manaPct = maxMana ? Math.max(0, Math.min(100, (mana / maxMana) * 100)) : 0
-  const xpPct = xpToNext ? Math.max(0, Math.min(100, (xp / xpToNext) * 100)) : 0
+  const hpPct = pct(hp, maxHp)
   const showBoss = isBossWave && bossMaxHp
-  const bossPct = showBoss ? Math.max(0, Math.min(100, (bossHp / bossMaxHp) * 100)) : 0
+  const lowHp = hpPct < 30
+
+  // Big banner at the start of every wave. Boss waves get a red warning.
+  const [banner, setBanner] = useState(null)
+  useEffect(() => {
+    setBanner({ key: wave, boss: !!isBossWave, text: isBossWave ? 'BOSS INCOMING' : `WAVE ${wave}` })
+    const id = window.setTimeout(() => setBanner(null), isBossWave ? 2600 : 1700)
+    return () => window.clearTimeout(id)
+    // Only a new wave should trigger a banner, not every health or score change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wave])
+
   return (
     <div className="hud">
       <div className="hud-top">
-        <div className="hp-bar-wrap">
-          <div className="hp-bar-bg">
-            <div
-              className="hp-bar-fill"
-              style={{ width: `${pct}%`, background: pct < 25 ? '#ff3355' : '#ff5c7a' }}
-            />
+        <div className="hud-bars">
+          <div className={`bar bar-hp ${lowHp ? 'bar-low' : ''}`} role="progressbar" aria-label="Health" aria-valuenow={hp} aria-valuemax={maxHp}>
+            <div className="bar-fill" style={{ width: `${hpPct}%` }} />
+            <span className="bar-text">HP {hp}/{maxHp}</span>
           </div>
-          <span className="hp-text">{hp}/{maxHp}</span>
-        </div>
-        <button
-          className="menu-inline-btn"
-          onTouchStart={(e) => { e.preventDefault(); onPause && onPause() }}
-          onMouseDown={onPause}
-        >
-          ☰
-        </button>
-        <FullscreenButton />
-        <div className="hud-stat">
-          <span className="hud-stat-label">WAVE</span>
-          <span className="wave-text">{wave}</span>
-        </div>
-        <div className="hud-stat">
-          <span className="hud-stat-label">SCORE</span>
-          <span className="score-text">{score}</span>
-        </div>
-      </div>
-      <div className="hud-mana-row">
-        <div className="mana-bar-bg">
-          <div className="mana-bar-fill" style={{ width: `${manaPct}%` }} />
-        </div>
-        <span className="mana-text">{mana}/{maxMana}</span>
-      </div>
-      <div className="hud-second-row">
-        <div className="xp-bar-wrap">
-          <span className="level-text">Lv{level}</span>
-          <div className="xp-bar-bg">
-            <div className="xp-bar-fill" style={{ width: `${xpPct}%` }} />
+          <div className="bar bar-mana" role="progressbar" aria-label="Mana" aria-valuenow={mana} aria-valuemax={maxMana}>
+            <div className="bar-fill" style={{ width: `${pct(mana, maxMana)}%` }} />
+            <span className="bar-text">MP {mana}/{maxMana}</span>
+          </div>
+          <div className="bar bar-xp" role="progressbar" aria-label="Experience" aria-valuenow={xp} aria-valuemax={xpToNext}>
+            <div className="bar-fill" style={{ width: `${pct(xp, xpToNext)}%` }} />
+            <span className="bar-text">LV {level}</span>
           </div>
         </div>
-        <div className="gold-text">🪙 {gold}</div>
+
+        <div className="hud-right">
+          <div className="hud-stat"><span className="hud-stat-label">WAVE</span><span className="wave-text">{wave}</span></div>
+          <div className="hud-stat"><span className="hud-stat-label">SCORE</span><span className="score-text">{score}</span></div>
+          <div className="hud-stat"><span className="hud-stat-label">GOLD</span><span className="gold-text">{gold}</span></div>
+          <div className="hud-buttons">
+            <button
+              className="menu-inline-btn"
+              aria-label="Pause menu"
+              onTouchStart={(e) => { e.preventDefault(); onPause && onPause() }}
+              onMouseDown={onPause}
+            >
+              ☰
+            </button>
+            <FullscreenButton />
+          </div>
+        </div>
       </div>
+
       {showBoss && (
         <div className="boss-bar" role="progressbar" aria-label="Boss health" aria-valuenow={bossHp} aria-valuemax={bossMaxHp}>
           <span className="boss-bar-name">BOSS</span>
-          <div className="boss-bar-bg">
-            <div className="boss-bar-fill" style={{ width: `${bossPct}%` }} />
-          </div>
+          <div className="boss-bar-bg"><div className="boss-bar-fill" style={{ width: `${pct(bossHp, bossMaxHp)}%` }} /></div>
           <span className="boss-bar-text">{bossHp}</span>
         </div>
       )}
+
+      {banner && <div key={banner.key} className={`wave-banner ${banner.boss ? 'wave-banner-boss' : ''}`} aria-live="polite">{banner.text}</div>}
     </div>
   )
 }

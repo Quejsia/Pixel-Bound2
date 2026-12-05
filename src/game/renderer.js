@@ -18,18 +18,30 @@ atlasImage.src = PHASE1_5_VFX_ATLAS
 const VFX_INDEX = { burn: 0, freeze: 1, stun: 2, poison: 3, hit: 4, crit: 5, death: 6, bleed: 7 }
 const PROJECTILE_CELL = { pistol: 4, shotgun: 5, rifle: 2, bow: 7, staff: 1 }
 
-export function render(ctx, engine) {
-  ctx.imageSmoothingEnabled = false
-  ctx.clearRect(0, 0, VIRTUAL_W, VIRTUAL_H)
-
-  const grad = ctx.createLinearGradient(0, 0, 0, VIRTUAL_H)
+// The background gradient never changes, so it is drawn once and copied every frame.
+let bgCache = null
+function getBackground() {
+  if (bgCache) return bgCache
+  bgCache = document.createElement('canvas')
+  bgCache.width = VIRTUAL_W
+  bgCache.height = VIRTUAL_H
+  const c = bgCache.getContext('2d')
+  const grad = c.createLinearGradient(0, 0, 0, VIRTUAL_H)
   grad.addColorStop(0, PALETTE.bgTop)
   grad.addColorStop(1, PALETTE.bgBottom)
-  ctx.fillStyle = grad
-  ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H)
+  c.fillStyle = grad
+  c.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H)
+  return bgCache
+}
+
+export function render(ctx, engine) {
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(getBackground(), 0, 0)
 
   const camX = Math.round(engine.camera.x)
   const camY = Math.round(engine.camera.y)
+  // Skip anything that is off screen (plus a margin), so far-away things cost nothing.
+  const seen = (x, y, m) => x > camX - m && x < camX + VIRTUAL_W + m && y > camY - m && y < camY + VIRTUAL_H + m
 
   ctx.save()
   ctx.translate(-camX, -camY)
@@ -57,6 +69,7 @@ export function render(ctx, engine) {
   }
 
   for (const pt of engine.particles) {
+    if (!seen(pt.x, pt.y, 4)) continue
     const a = Math.max(pt.life / pt.maxLife, 0)
     ctx.globalAlpha = a
     ctx.fillStyle = PALETTE.particle
@@ -64,9 +77,10 @@ export function render(ctx, engine) {
   }
   ctx.globalAlpha = 1
 
-  for (const pk of engine.pickups) drawPickup(ctx, pk)
+  for (const pk of engine.pickups) if (seen(pk.x, pk.y, 12)) drawPickup(ctx, pk)
 
   for (const e of engine.enemies) {
+    if (!seen(e.x, e.y, 48)) continue
     if (e.type === 'boss') drawBoss(ctx, e)
     else if (!drawEnemySprite(ctx, e, engine.player, performance.now())) {
       if (e.type === 'goblin') drawGoblin(ctx, e)
@@ -76,8 +90,8 @@ export function render(ctx, engine) {
     }
   }
 
-  for (const b of engine.bullets) drawProjectile(ctx, b, engine.player.weapon, false)
-  for (const b of engine.enemyBullets) drawProjectile(ctx, b, 'enemy', true)
+  for (const b of engine.bullets) if (seen(b.x, b.y, 12)) drawProjectile(ctx, b, engine.player.weapon, false)
+  for (const b of engine.enemyBullets) if (seen(b.x, b.y, 12)) drawProjectile(ctx, b, 'enemy', true)
 
   if (!drawPlayerSprite(ctx, engine.player, engine, performance.now())) drawPlayer(ctx, engine.player)
 
