@@ -85,8 +85,8 @@ export default function GameCanvas() {
     const loop = (now) => {
       const engine = engineRef.current
       // 90/120 Hz phones call this far more often than needed. Draw at most ~60 times a second,
-      // and only ~10 times a second while the game is paused (nothing is moving).
-      const gap = engine && engine.running ? 14 : 100
+      // and only twice a second while the game is paused (nothing is moving), so menus stay snappy.
+      const gap = engine && engine.running ? 14 : 500
       if (engine && now - lastDraw >= gap) {
         lastDraw = now
         render(ctx, engine)
