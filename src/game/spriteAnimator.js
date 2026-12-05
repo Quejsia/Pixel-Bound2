@@ -38,17 +38,17 @@ export const SPRITE_MANIFESTS = {
     dodge: clip([12, 13, 14, 15, 16, 17], 32, false),
     hurt: clip([18, 19], 10, false),
     death: clip([20, 21, 22, 23, 24, 25], 10, false),
-  }, 0.9),
+  }, 0.75),
   // Layered hero: legs follow where you walk, upper body follows where you aim.
   // Cells are 32px; rows listed in the clips below.
   playerLegs: makeManifest('/sprite/commando_legs.png', 7, {
     idle: clip([0], 4),
     walk: clip([1, 2, 3, 4, 5, 6], 12),
-  }, 0.9),
+  }, 0.75),
   playerUpper: makeManifest('/sprite/commando_upper.png', 6, {
     idle: clip([0, 1, 2, 3], 4),
     shoot: clip([4, 5], 16, false),
-  }, 0.9),
+  }, 0.75),
   // Enemies from the Gridwright kit (true top-down art, so trueDirections is on).
   // Rows: idle 0, walk 1-4, attack 5-8, hurt 9 (white flash), death 10-15.
   // The last number is the on-screen size: 1 = 32 game pixels.
