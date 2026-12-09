@@ -689,3 +689,12 @@ html, body, #root, .app {
 .gameover-stats div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .gameover-stats strong { font-size: 26px; color: #fff; }
 .new-best { color: #ffd24a; font-weight: bold; letter-spacing: 2px; margin: 4px 0; animation: vignette-pulse 1s ease-in-out infinite; }
+
+/* Start screen: early-version note, credits */
+.early-note { margin: 0; padding: 4px 10px; font-size: 12px; letter-spacing: 1px; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.5); border-radius: 6px; background: rgba(255, 209, 102, 0.08); }
+.start-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.credits-title { font-size: 28px; }
+.credits-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: min(520px, 90vw); }
+.credits-list li { display: flex; flex-direction: column; gap: 2px; text-align: center; font-size: 13px; color: #cfd8ff; }
+.credits-what { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #8fa3d9; }
+.credits-list a { color: #7de3ff; }
