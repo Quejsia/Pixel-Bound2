@@ -196,8 +196,20 @@ export default function GameCanvas() {
   const handleToggleAutoAim = useCallback(() => {
     const next = !autoAim; setAutoAim(next); persistPatch({ autoAim: next }); engineRef.current?.setAutoAim(next)
   }, [autoAim, persistPatch])
-  const handleMove = useCallback((x, y) => { if (!levelUpChoices) engineRef.current?.setMove(x, y) }, [levelUpChoices])
-  const handleAim = useCallback((x, y) => { if (!levelUpChoices) { engineRef.current?.setAim(x, y); engineRef.current?.setShootHeld(Math.hypot(x, y) > 0.25) } }, [levelUpChoices])
+  // A "stick centered" signal (0,0) must ALWAYS get through, even while level-up cards are open.
+  // Otherwise letting go during the cards leaves the hero running and firing forever.
+  const handleMove = useCallback((x, y) => { if (!levelUpChoices || (x === 0 && y === 0)) engineRef.current?.setMove(x, y) }, [levelUpChoices])
+  const handleAim = useCallback((x, y) => {
+    if (levelUpChoices && !(x === 0 && y === 0)) return
+    engineRef.current?.setAim(x, y)
+    engineRef.current?.setShootHeld(Math.hypot(x, y) > 0.25)
+  }, [levelUpChoices])
+  // When the level-up cards open, stop moving and firing right away.
+  useEffect(() => {
+    if (!levelUpChoices) return
+    engineRef.current?.setMove(0, 0)
+    engineRef.current?.setShootHeld(false)
+  }, [levelUpChoices])
   const handleDodge = useCallback(() => { if (!levelUpChoices) engineRef.current?.requestDodge() }, [levelUpChoices])
   const handleWeaponSwitch = useCallback(() => {
     if (levelUpChoices) return
