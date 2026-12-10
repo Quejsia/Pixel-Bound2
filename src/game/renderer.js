@@ -1,3 +1,4 @@
+import { isLow } from './graphics.js'
 import { VIRTUAL_W, VIRTUAL_H, WORLD_W, WORLD_H } from './engine.js'
 import { PHASE1_5_VFX_ATLAS } from './phase1_5_vfx_atlas.js'
 import { drawPlayerSprite, drawEnemySprite, drawCorpseSprite } from './spriteRenderer.js'
@@ -35,6 +36,7 @@ function getBackground() {
 }
 
 export function render(ctx, engine) {
+  const low = isLow()
   ctx.imageSmoothingEnabled = false
   ctx.drawImage(getBackground(), 0, 0)
 
@@ -68,7 +70,9 @@ export function render(ctx, engine) {
     ctx.fillRect(obs.x, obs.y, obs.w, obs.h)
   }
 
+  let pi = 0
   for (const pt of engine.particles) {
+    if (low && (++pi & 1)) continue // low graphics: draw every 2nd spark
     if (!seen(pt.x, pt.y, 4)) continue
     const a = Math.max(pt.life / pt.maxLife, 0)
     ctx.globalAlpha = a
@@ -97,8 +101,8 @@ export function render(ctx, engine) {
 
   if (!drawPlayerSprite(ctx, engine.player, engine, performance.now())) drawPlayer(ctx, engine.player)
 
-  if (engine._novaFx) drawNova(ctx, engine._novaFx)
-  if (engine._healFx) drawHeal(ctx, engine._healFx, engine.player)
+  if (engine._novaFx) drawNova(ctx, engine._novaFx, low)
+  if (engine._healFx) drawHeal(ctx, engine._healFx, engine.player, low)
 
   drawPhase15Vfx(ctx, engine)
   drawDamageNumbers(ctx, engine.__phase1DamageNumbers)
@@ -124,15 +128,18 @@ function drawDamageNumbers(ctx, list) {
 }
 
 // Nova Blast: ground scorch, white flash, two shockwave rings, spinning rays, and flying sparks.
-function drawHeal(ctx, fx, p) {
+function drawHeal(ctx, fx, p, low) {
   const t = 1 - fx.life / fx.maxLife
   ctx.save()
   ctx.translate(Math.round(p.x), Math.round(p.y))
-  ctx.globalCompositeOperation = 'lighter'
-  // soft green glow that fades out
-  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 34)
-  g.addColorStop(0, 'rgba(120,255,170,' + (0.55 * (1 - t)) + ')'); g.addColorStop(1, 'rgba(120,255,170,0)')
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill()
+  if (low) { ctx.globalAlpha = 0.22 * (1 - t); ctx.fillStyle = '#78ffaa'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill() }
+  else {
+    ctx.globalCompositeOperation = 'lighter'
+    // soft green glow that fades out
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 34)
+    g.addColorStop(0, 'rgba(120,255,170,' + (0.55 * (1 - t)) + ')'); g.addColorStop(1, 'rgba(120,255,170,0)')
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill()
+  }
   // two rings spreading out
   for (let k = 0; k < 2; k++) {
     const tt = Math.max(0, Math.min(1, (t - k * 0.18) / 0.6)); if (tt <= 0 || tt >= 1) continue
@@ -141,7 +148,9 @@ function drawHeal(ctx, fx, p) {
   }
   // little plus signs floating up
   ctx.fillStyle = '#9dffc4'
+  let qi = 0
   for (const q of fx.parts) {
+    if (low && (++qi & 1)) continue
     const tt = t - q.ph; if (tt <= 0 || tt >= 0.65) continue
     const u = tt / 0.65, x = Math.cos(q.a) * q.r, y = Math.sin(q.a) * q.r * 0.6 - q.sp * u * 1.6
     ctx.globalAlpha = 0.95 * (1 - u)
@@ -155,7 +164,7 @@ function drawHeal(ctx, fx, p) {
   }
   ctx.restore()
 }
-function drawNova(ctx, fx) {
+function drawNova(ctx, fx, low) {
   const t = 1 - fx.life / fx.maxLife            // 0 -> 1
   const ease = 1 - Math.pow(1 - Math.min(1, t * 1.6), 3)
   const r = fx.radius * ease
@@ -167,10 +176,10 @@ function drawNova(ctx, fx) {
   ctx.fillStyle = '#0a1830'
   ctx.beginPath(); ctx.ellipse(0, 0, fx.radius * 0.85, fx.radius * 0.6, 0, 0, Math.PI * 2); ctx.fill()
 
-  ctx.globalCompositeOperation = 'lighter'
+  if (!low) ctx.globalCompositeOperation = 'lighter'
 
   // opening flash
-  if (t < 0.25) {
+  if (t < 0.25 && !low) {
     const k = 1 - t / 0.25
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, fx.radius * 0.55)
     g.addColorStop(0, `rgba(255,255,255,${0.95 * k})`)
@@ -181,12 +190,15 @@ function drawNova(ctx, fx) {
   }
 
   // soft filled blast
-  const fill = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, Math.max(1, r))
-  fill.addColorStop(0, 'rgba(90,160,255,0)')
-  fill.addColorStop(0.8, `rgba(90,200,255,${0.28 * (1 - t)})`)
-  fill.addColorStop(1, `rgba(190,245,255,${0.5 * (1 - t)})`)
-  ctx.fillStyle = fill
-  ctx.beginPath(); ctx.arc(0, 0, Math.max(1, r), 0, Math.PI * 2); ctx.fill()
+  if (low) { ctx.globalAlpha = 0.18 * (1 - t); ctx.fillStyle = '#7fd4ff'; ctx.beginPath(); ctx.arc(0, 0, Math.max(1, r), 0, Math.PI * 2); ctx.fill() }
+  else {
+    const fill = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, Math.max(1, r))
+    fill.addColorStop(0, 'rgba(90,160,255,0)')
+    fill.addColorStop(0.8, `rgba(90,200,255,${0.28 * (1 - t)})`)
+    fill.addColorStop(1, `rgba(190,245,255,${0.5 * (1 - t)})`)
+    ctx.fillStyle = fill
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(1, r), 0, Math.PI * 2); ctx.fill()
+  }
 
   // spinning rays
   ctx.save()
@@ -194,8 +206,9 @@ function drawNova(ctx, fx) {
   ctx.globalAlpha = Math.max(0, 0.9 * (1 - t))
   ctx.strokeStyle = '#bff3ff'
   ctx.lineWidth = 1.5
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2
+  const rays = low ? 6 : 12
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * Math.PI * 2
     const inner = r * 0.35, outer = r * (i % 2 ? 0.8 : 1.0)
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner); ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer); ctx.stroke()
   }
@@ -216,7 +229,9 @@ function drawNova(ctx, fx) {
   ctx.globalAlpha = Math.max(0, 1 - t)
   ctx.strokeStyle = '#ffffff'
   ctx.lineWidth = 1
+  let si = 0
   for (const s of fx.sparks) {
+    if (low && (++si & 1)) continue
     const d = s.sp * t * fx.maxLife * 1.4
     const x = Math.cos(s.a) * d, y = Math.sin(s.a) * d
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(s.a) * s.len, y - Math.sin(s.a) * s.len); ctx.stroke()
@@ -255,7 +270,7 @@ function drawProjectile(ctx, bullet, weapon, enemy) {
   ctx.fillRect(1, -Math.max(0.6, width / 3), Math.max(1.5, length * 0.42), Math.max(1, width * 0.66))
   ctx.restore()
 
-  if (!enemy && weapon !== 'enemy') {
+  if (!enemy && weapon !== 'enemy' && !isLow()) {
     const cell = PROJECTILE_CELL[weapon] ?? 4
     drawAtlasCell(ctx, cell, bullet.x, bullet.y, 0.22, 0.5, angle)
   }
@@ -263,7 +278,8 @@ function drawProjectile(ctx, bullet, weapon, enemy) {
 
 function drawPhase15Vfx(ctx, engine) {
   if (!engine.__phase15VfxEnabled || !engine.__phase15Vfx) return
-  for (const fx of engine.__phase15Vfx) { const cell = VFX_INDEX[fx.type]; if (cell === undefined) continue; const progress = Math.max(0, fx.life / fx.maxLife); const pulse = 1 + Math.sin((1 - progress) * Math.PI) * 0.12; drawAtlasCell(ctx, cell, fx.x, fx.y, fx.scale * pulse, Math.min(1, progress * 1.8), fx.rotation) }
+  let vi = 0
+  for (const fx of engine.__phase15Vfx) { if (isLow() && ++vi > 8) break; const cell = VFX_INDEX[fx.type]; if (cell === undefined) continue; const progress = Math.max(0, fx.life / fx.maxLife); const pulse = 1 + Math.sin((1 - progress) * Math.PI) * 0.12; drawAtlasCell(ctx, cell, fx.x, fx.y, fx.scale * pulse, Math.min(1, progress * 1.8), fx.rotation) }
 }
 function drawPickup(ctx, pk) {
   const t = (performance.now() - pk.bornAt) / 1000, bobY = Math.sin(t * 4) * 1, x = Math.round(pk.x), y = Math.round(pk.y + bobY)

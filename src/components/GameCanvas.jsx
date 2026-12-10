@@ -1,3 +1,4 @@
+import { setGraphicsMode, watchFps, resetFpsWatch } from '../game/graphics.js'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { VIRTUAL_W, VIRTUAL_H } from '../game/engine.js'
 import { RogueliteGameEngine } from '../game/rogueliteEngine.js'
@@ -46,6 +47,7 @@ export default function GameCanvas() {
 
   const [saveData, setSaveData] = useState(() => loadSave())
   const [phase, setPhase] = useState('start')
+  const [gfxNotice, setGfxNotice] = useState(false)
   const [paused, setPaused] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [loadoutOpen, setLoadoutOpen] = useState(false)
@@ -73,6 +75,8 @@ export default function GameCanvas() {
     return () => { cancelAnimationFrame(raf); box.remove() }
   }, [])
 
+  useEffect(() => { setGraphicsMode(saveData.settings.graphics) }, [saveData.settings.graphics])
+
   useEffect(() => {
     audioManager.setSfxVolume(saveData.settings.sfxVolume)
     audioManager.setBgmVolume(saveData.settings.bgmVolume)
@@ -92,6 +96,7 @@ export default function GameCanvas() {
       if (engine && now - lastDraw >= gap) {
         lastDraw = now
         render(ctx, engine)
+        if (engine.running && watchFps(now)) { setGfxNotice(true); setTimeout(() => setGfxNotice(false), 5000) }
         if (pcAimActiveRef.current) {
           const { x: vx, y: vy } = clientToVirtual(mousePosRef.current.x, mousePosRef.current.y, canvas)
           const worldX = engine.camera.x + vx
@@ -117,6 +122,7 @@ export default function GameCanvas() {
     // first seconds of a run and guarantees every current enemy sheet is ready.
     await preloadSprites()
 
+    resetFpsWatch()
     audioManager.unlock()
     audioManager.setSfxVolume(saveData.settings.sfxVolume)
     audioManager.setBgmVolume(saveData.settings.bgmVolume)
@@ -195,6 +201,7 @@ export default function GameCanvas() {
   const handleSetBgmVolume = useCallback((v) => persistPatch({ bgmVolume: v }), [persistPatch])
   const handleSetControlMode = useCallback((mode) => { setControlMode(mode); persistPatch({ controlMode: mode }) }, [persistPatch])
   const handleToggleScreenShake = useCallback(() => { persistPatch({ screenShake: !saveData.settings.screenShake }); if (engineRef.current) engineRef.current.setScreenShakeEnabled?.(!saveData.settings.screenShake) }, [persistPatch, saveData.settings.screenShake])
+  const handleSetGraphics = useCallback((mode) => { persistPatch({ graphics: mode }); resetFpsWatch(); setGfxNotice(false) }, [persistPatch])
   const handleToggleAutoAim = useCallback(() => {
     const next = !autoAim; setAutoAim(next); persistPatch({ autoAim: next }); engineRef.current?.setAutoAim(next)
   }, [autoAim, persistPatch])
@@ -247,6 +254,7 @@ export default function GameCanvas() {
   return <div className={`game-root ${controlMode === 'pc' ? 'pc-mode' : ''}`}>
     <canvas ref={canvasRef} width={VIRTUAL_W} height={VIRTUAL_H} className="game-canvas" />
     {phase === 'playing' && hud.combo > 1 && !levelUpChoices && <div className="combo-hud">{hud.combo} HIT COMBO</div>}
+    {phase === 'playing' && gfxNotice && <div className="gfx-toast">Graphics set to LOW for smoother play (change in Settings)</div>}
     {phase === 'playing' && hud.maxHp > 0 && hud.hp / hud.maxHp < 0.3 && <div className="low-hp-vignette" aria-hidden="true" />}
     {phase === 'playing' && <HUD {...hud} onPause={handlePause} />}
     {phase === 'playing' && !levelUpChoices && <div className="controls">
@@ -262,7 +270,7 @@ export default function GameCanvas() {
     </div>}
     {phase === 'playing' && levelUpChoices && <LevelUpOverlay level={engineRef.current?.player.level ?? hud.level} choices={levelUpChoices} onChoose={handleChoosePerk} />}
     {phase === 'playing' && paused && engineRef.current && !settingsOpen && !loadoutOpen && !levelUpChoices && <InventoryOverlay stats={{ level: engineRef.current.player.level, gold: engineRef.current.player.gold, attackMultiplier: engineRef.current.player.attackMultiplier, defense: engineRef.current.player.defense, maxHp: engineRef.current.player.maxHp }} inventory={engineRef.current.inventory} equipment={engineRef.current.player.equipment} shop={engineRef.current.shop} onResume={handleResume} onClose={handleQuitToMenu} onEquip={handleEquip} onUnequip={handleUnequip} onForge={handleForge} onBuyShopItem={handleBuyShopItem} onOpenSettings={() => setSettingsOpen(true)} onOpenLoadout={() => setLoadoutOpen(true)} overlayTick={overlayTick} />}
-    {phase === 'playing' && paused && settingsOpen && <SettingsOverlay controlMode={controlMode} onSetControlMode={handleSetControlMode} sfxVolume={saveData.settings.sfxVolume} bgmVolume={saveData.settings.bgmVolume} screenShake={saveData.settings.screenShake} autoAim={autoAim} onSetSfxVolume={handleSetSfxVolume} onSetBgmVolume={handleSetBgmVolume} onToggleScreenShake={handleToggleScreenShake} onToggleAutoAim={handleToggleAutoAim} onBack={() => setSettingsOpen(false)} />}
+    {phase === 'playing' && paused && settingsOpen && <SettingsOverlay controlMode={controlMode} onSetControlMode={handleSetControlMode} sfxVolume={saveData.settings.sfxVolume} bgmVolume={saveData.settings.bgmVolume} screenShake={saveData.settings.screenShake} autoAim={autoAim} onSetSfxVolume={handleSetSfxVolume} onSetBgmVolume={handleSetBgmVolume} onToggleScreenShake={handleToggleScreenShake} graphics={saveData.settings.graphics} onSetGraphics={handleSetGraphics} onToggleAutoAim={handleToggleAutoAim} onBack={() => setSettingsOpen(false)} />}
     {phase === 'playing' && paused && loadoutOpen && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBack={() => setLoadoutOpen(false)} />}
     {phase === 'start' && <StartScreen onStart={() => setPhase('loadout')} autoAim={autoAim} onToggleAutoAim={handleToggleAutoAim} saveData={saveData} />}
     {phase === 'loadout' && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBegin={beginGame} onBack={() => setPhase('start')} />}

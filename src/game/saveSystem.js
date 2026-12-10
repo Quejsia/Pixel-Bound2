@@ -15,6 +15,7 @@ export const DEFAULT_SAVE = {
     sfxVolume: 0.65,
     bgmVolume: 0.18,
     screenShake: true,
+    graphics: 'auto',
   },
 }
 
