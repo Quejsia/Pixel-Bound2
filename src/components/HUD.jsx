@@ -23,15 +23,15 @@ export default function HUD({ hp, maxHp, score, wave, level, xp, xpToNext, gold,
       <div className="hud-top">
         <div className="hud-bars">
           <div className={`bar bar-hp ${lowHp ? 'bar-low' : ''}`} role="progressbar" aria-label="Health" aria-valuenow={hp} aria-valuemax={maxHp}>
-            <div className="bar-fill" style={{ width: `${hpPct}%` }} />
+            <div className="bar-fill" style={{ transform: `scaleX(${(hpPct) / 100})` }} />
             <span className="bar-text">HP {hp}/{maxHp}</span>
           </div>
           <div className="bar bar-mana" role="progressbar" aria-label="Mana" aria-valuenow={mana} aria-valuemax={maxMana}>
-            <div className="bar-fill" style={{ width: `${pct(mana, maxMana)}%` }} />
+            <div className="bar-fill" style={{ transform: `scaleX(${(pct(mana, maxMana)) / 100})` }} />
             <span className="bar-text">MP {mana}/{maxMana}</span>
           </div>
           <div className="bar bar-xp" role="progressbar" aria-label="Experience" aria-valuenow={xp} aria-valuemax={xpToNext}>
-            <div className="bar-fill" style={{ width: `${pct(xp, xpToNext)}%` }} />
+            <div className="bar-fill" style={{ transform: `scaleX(${(pct(xp, xpToNext)) / 100})` }} />
             <span className="bar-text">LV {level}</span>
           </div>
         </div>
@@ -57,7 +57,7 @@ export default function HUD({ hp, maxHp, score, wave, level, xp, xpToNext, gold,
       {showBoss && (
         <div className="boss-bar" role="progressbar" aria-label="Boss health" aria-valuenow={bossHp} aria-valuemax={bossMaxHp}>
           <span className="boss-bar-name">BOSS</span>
-          <div className="boss-bar-bg"><div className="boss-bar-fill" style={{ width: `${pct(bossHp, bossMaxHp)}%` }} /></div>
+          <div className="boss-bar-bg"><div className="boss-bar-fill" style={{ transform: `scaleX(${(pct(bossHp, bossMaxHp)) / 100})` }} /></div>
           <span className="boss-bar-text">{bossHp}</span>
         </div>
       )}
