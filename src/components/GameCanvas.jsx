@@ -13,6 +13,7 @@ import SettingsOverlay from './SettingsOverlay.jsx'
 import GameOverScreen from './GameOverScreen.jsx'
 import InventoryOverlay from './InventoryOverlay.jsx'
 import LevelUpOverlay from './LevelUpOverlay.jsx'
+import { minFrameMs } from '../game/frameRate.js'
 
 const HUD_UPDATE_INTERVAL = 90
 
@@ -84,9 +85,9 @@ export default function GameCanvas() {
     let lastDraw = 0
     const loop = (now) => {
       const engine = engineRef.current
-      // 90/120 Hz phones call this far more often than needed. Draw at most ~60 times a second,
-      // and only twice a second while the game is paused (nothing is moving), so menus stay snappy.
-      const gap = engine && engine.running ? 14 : 500
+      // Very fast screens (120/144 Hz) are drawn every 2nd frame; 60 and 90 Hz are drawn every frame (see frameRate.js).
+      // While the game is paused (nothing moves) it only redraws twice a second while the game is paused (nothing is moving), so menus stay snappy.
+      const gap = engine && engine.running ? minFrameMs() : 500
       if (engine && now - lastDraw >= gap) {
         lastDraw = now
         render(ctx, engine)

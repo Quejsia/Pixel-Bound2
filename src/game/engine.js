@@ -1,4 +1,5 @@
 // Core simulation with an expanded world and camera-follow viewport.
+import { minFrameMs } from "./frameRate.js";
 export const VIRTUAL_W = 320
 export const VIRTUAL_H = 180
 export const WORLD_W = VIRTUAL_W * 3
@@ -133,7 +134,7 @@ export class GameEngine {
   setWeapon(w){this.player.weapon=w;this.player.shootInterval=w==='shotgun'?0.62:w==='rifle'?0.12:w==='bow'?0.42:w==='staff'?0.55:0.28;this.player.shootCooldown=0}
   requestDodge(){this.dodgeRequested=true}
   setScreenShakeEnabled(v){this.__phase1ScreenShakeEnabled=Boolean(v)}
-  start(){if(this.running||this.gameOver)return;this.running=true;this._lastT=performance.now();const loop=(t)=>{if(!this.running)return;this._raf=requestAnimationFrame(loop);if(t-this._lastT<14)return;const dt=Math.min((t-this._lastT)/1000,0.05);this._lastT=t;try{this._update(dt)}catch(err){this.__frameErrors=(this.__frameErrors||0)+1;if(this.__frameErrors<=3)console.error('[Pixel-Bound] frame error (game keeps running)',err)}};this._raf=requestAnimationFrame(loop)}
+  start(){if(this.running||this.gameOver)return;this.running=true;this._lastT=performance.now();const loop=(t)=>{if(!this.running)return;this._raf=requestAnimationFrame(loop);if(t-this._lastT<minFrameMs())return;const dt=Math.min((t-this._lastT)/1000,0.05);this._lastT=t;try{this._update(dt)}catch(err){this.__frameErrors=(this.__frameErrors||0)+1;if(this.__frameErrors<=3)console.error('[Pixel-Bound] frame error (game keeps running)',err)}};this._raf=requestAnimationFrame(loop)}
   stop(){this.running=false;if(this._raf)cancelAnimationFrame(this._raf);this._raf=null}
   _edgeSpawnPoint(){const pad=12;const left=this.camera.x-pad,right=this.camera.x+VIRTUAL_W+pad,top=this.camera.y-pad,bottom=this.camera.y+VIRTUAL_H+pad;let x,y;const side=Math.floor(Math.random()*4);if(side===0){x=left;y=top+Math.random()*(bottom-top)}else if(side===1){x=right;y=top+Math.random()*(bottom-top)}else if(side===2){x=left+Math.random()*(right-left);y=top}else{x=left+Math.random()*(right-left);y=bottom}return{x:clamp(x,4,WORLD_W-4),y:clamp(y,4,WORLD_H-4)}}
   _pushEnemy(e){this.enemies.push(e)}
