@@ -83,6 +83,7 @@ export default function GameCanvas() {
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     let lastDraw = 0
+    let shaking = false
     const loop = (now) => {
       const engine = engineRef.current
       // Very fast screens (120/144 Hz) are drawn every 2nd frame; 60 and 90 Hz are drawn every frame (see frameRate.js).
@@ -102,8 +103,8 @@ export default function GameCanvas() {
           engine.setShootHeld(mouseDownRef.current)
         }
         const shake = engine.__phase1ScreenShakeEnabled ? engine.__phase1ScreenShake : 0
-        if (shake > 0) canvas.style.transform = `translate(${(Math.random() - 0.5) * shake}px, ${(Math.random() - 0.5) * shake}px)`
-        else canvas.style.transform = ''
+        if (shake > 0) { canvas.style.transform = `translate(${(Math.random() - 0.5) * shake}px, ${(Math.random() - 0.5) * shake}px)`; shaking = true }
+        else if (shaking) { canvas.style.transform = ''; shaking = false }
       }
       rafRef.current = requestAnimationFrame(loop)
     }
@@ -126,7 +127,7 @@ export default function GameCanvas() {
         const now = performance.now()
         if (now - lastHudUpdate.current > HUD_UPDATE_INTERVAL) {
           // Only re-render the page when something the HUD shows has actually changed.
-          const sig = `${data.hp}|${data.maxHp}|${data.score}|${data.wave}|${data.level}|${data.xp}|${data.gold}|${data.mana}|${data.bossHp}|${data.inventoryCount}|${data.weapon}|${data.combo}|${data.dodgeReady}|${Math.ceil(data.skillCooldowns?.nova || 0)}|${Math.ceil(data.skillCooldowns?.heal || 0)}`
+          const sig = `${data.hp}|${data.maxHp}|${data.score}|${data.wave}|${data.level}|${data.xp}|${data.gold}|${Math.floor(data.mana)}|${data.bossHp}|${data.inventoryCount}|${data.weapon}|${data.combo}|${data.dodgeReady}|${Math.ceil(data.skillCooldowns?.nova || 0)}|${Math.ceil(data.skillCooldowns?.heal || 0)}`
           if (sig === lastHudSig.current) return
           lastHudSig.current = sig; lastHudUpdate.current = now; setHud(data)
         }
