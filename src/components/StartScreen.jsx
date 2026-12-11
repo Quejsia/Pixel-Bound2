@@ -3,7 +3,7 @@ import FullscreenButton from './FullscreenButton.jsx'
 
 const CREDITS = [
   ['Hero and enemies (zombies, drones)', 'Art by Gridwright', 'https://gridwrightstudio.itch.io'],
-  ['Brute boss', '"Top-Down Boss Enemy, Animated" by 10KStudios', 'https://10kstudios.itch.io/top-down-boss-enemy-animated'],
+  ['Kragmaw boss art', '"Top-Down Boss Enemy, Animated" by 10KStudios', 'https://10kstudios.itch.io/top-down-boss-enemy-animated'],
   ['Slime', 'Pixel art generated with Google Gemini', null],
   ['Sounds', 'Made in code with the Web Audio API', null],
 ]

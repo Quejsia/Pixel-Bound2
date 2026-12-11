@@ -1,3 +1,4 @@
+import { BOSS_NAME } from '../game/bossInfo.js'
 import { useEffect, useState } from 'react'
 import FullscreenButton from './FullscreenButton.jsx'
 
@@ -56,7 +57,7 @@ export default function HUD({ hp, maxHp, score, wave, level, xp, xpToNext, gold,
 
       {showBoss && (
         <div className="boss-bar" role="progressbar" aria-label="Boss health" aria-valuenow={bossHp} aria-valuemax={bossMaxHp}>
-          <span className="boss-bar-name">BOSS</span>
+          <span className="boss-bar-name">{BOSS_NAME}</span>
           <div className="boss-bar-bg"><div className="boss-bar-fill" style={{ transform: `scaleX(${(pct(bossHp, bossMaxHp)) / 100})` }} /></div>
           <span className="boss-bar-text">{bossHp}</span>
         </div>

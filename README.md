@@ -93,5 +93,5 @@ The simulation and Canvas renderer are intentionally kept independent of React's
 - Hero sprites: Commando from the *Gridwright Twin-Stick Shooter Kit* by Gridwright (https://gridwrightstudio.itch.io), used under the kit's license (commercial use allowed with credit; do not redistribute the art as an asset pack).
 
 ## Credits
-- Boss ("Brute"): "Top-Down Boss Enemy, Animated" by 10KStudios — https://10kstudios.itch.io/top-down-boss-enemy-animated (free for commercial/personal use; not for resale or redistribution).
+- Boss ("Kragmaw"): "Top-Down Boss Enemy, Animated" by 10KStudios — https://10kstudios.itch.io/top-down-boss-enemy-animated (free for commercial/personal use; not for resale or redistribution).
 - Slime: pixel art generated with Google Gemini, cleaned and cut into frames for this game.
