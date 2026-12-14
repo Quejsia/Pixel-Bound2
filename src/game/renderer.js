@@ -285,7 +285,7 @@ function drawPhase15Vfx(ctx, engine) {
 function drawPickup(ctx, pk) {
   const t = (performance.now() - pk.bornAt) / 1000, bobY = Math.sin(t * 4) * 1, x = Math.round(pk.x), y = Math.round(pk.y + bobY)
   if (pk.kind === 'xp') { ctx.fillStyle = PALETTE.xpOrb; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill() }
-  else if (pk.kind === 'heal') { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 5, y - 2, 10, 4); ctx.fillRect(x - 2, y - 5, 4, 10); ctx.fillStyle = '#2fe36b'; ctx.fillRect(x - 4, y - 1, 8, 2); ctx.fillRect(x - 1, y - 4, 2, 8) }
+  else if (pk.kind === 'heal') { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 5, y - 2, 10, 4); ctx.fillRect(x - 2, y - 5, 4, 10); ctx.fillStyle = '#ff3b4f'; ctx.fillRect(x - 4, y - 1, 8, 2); ctx.fillRect(x - 1, y - 4, 2, 8) }
   else if (pk.kind === 'gold') { ctx.fillStyle = PALETTE.goldCoin; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill() }
   else if (pk.kind === 'item') { const color = pk.value.rarity === 'epic' ? PALETTE.itemEpic : pk.value.rarity === 'rare' ? PALETTE.itemRare : pk.value.rarity === 'uncommon' ? PALETTE.itemUncommon : PALETTE.itemCommon; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = color; ctx.fillRect(-3, -3, 6, 6); ctx.restore(); if (pk.value.rarity !== 'common') { ctx.strokeStyle = color; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1 } }
 }
