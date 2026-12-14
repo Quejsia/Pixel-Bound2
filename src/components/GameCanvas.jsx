@@ -201,6 +201,7 @@ export default function GameCanvas() {
   const handleSetBgmVolume = useCallback((v) => persistPatch({ bgmVolume: v }), [persistPatch])
   const handleSetControlMode = useCallback((mode) => { setControlMode(mode); persistPatch({ controlMode: mode }) }, [persistPatch])
   const handleToggleScreenShake = useCallback(() => { persistPatch({ screenShake: !saveData.settings.screenShake }); if (engineRef.current) engineRef.current.setScreenShakeEnabled?.(!saveData.settings.screenShake) }, [persistPatch, saveData.settings.screenShake])
+  const handleSetJoystick = useCallback((mode) => { persistPatch({ joystick: mode }) }, [persistPatch])
   const handleSetGraphics = useCallback((mode) => { persistPatch({ graphics: mode }); resetFpsWatch(); setGfxNotice(false) }, [persistPatch])
   const handleToggleAutoAim = useCallback(() => {
     const next = !autoAim; setAutoAim(next); persistPatch({ autoAim: next }); engineRef.current?.setAutoAim(next)
@@ -258,7 +259,7 @@ export default function GameCanvas() {
     {phase === 'playing' && hud.maxHp > 0 && hud.hp / hud.maxHp < 0.3 && <div className="low-hp-vignette" aria-hidden="true" />}
     {phase === 'playing' && <HUD {...hud} onPause={handlePause} />}
     {phase === 'playing' && !levelUpChoices && <div className="controls">
-      {controlMode === 'mobile' && <Joystick onChange={handleMove} />}
+      {controlMode === 'mobile' && <Joystick key={saveData.settings.joystick === 'fixed' ? 'fx' : 'fl'} floating={saveData.settings.joystick !== 'fixed'} onChange={handleMove} />}
       {!autoAim && controlMode === 'mobile' && <div className="right-stick-wrap"><Joystick onChange={handleAim} /></div>}
       <div className="skill-row">
         <button className="skill-btn" disabled={hud.skillCooldowns.nova > 0 || hud.mana < 25} onTouchStart={(e) => { e.preventDefault(); handleUseSkill('nova') }} onMouseDown={() => handleUseSkill('nova')}><span className="skill-btn-label">NOVA</span>{hud.skillCooldowns.nova > 0 && <span className="skill-btn-cooldown">{Math.ceil(hud.skillCooldowns.nova)}</span>}</button>
@@ -270,7 +271,7 @@ export default function GameCanvas() {
     </div>}
     {phase === 'playing' && levelUpChoices && <LevelUpOverlay level={engineRef.current?.player.level ?? hud.level} choices={levelUpChoices} onChoose={handleChoosePerk} />}
     {phase === 'playing' && paused && engineRef.current && !settingsOpen && !loadoutOpen && !levelUpChoices && <InventoryOverlay stats={{ level: engineRef.current.player.level, gold: engineRef.current.player.gold, attackMultiplier: engineRef.current.player.attackMultiplier, defense: engineRef.current.player.defense, maxHp: engineRef.current.player.maxHp }} inventory={engineRef.current.inventory} equipment={engineRef.current.player.equipment} shop={engineRef.current.shop} onResume={handleResume} onClose={handleQuitToMenu} onEquip={handleEquip} onUnequip={handleUnequip} onForge={handleForge} onBuyShopItem={handleBuyShopItem} onOpenSettings={() => setSettingsOpen(true)} onOpenLoadout={() => setLoadoutOpen(true)} overlayTick={overlayTick} />}
-    {phase === 'playing' && paused && settingsOpen && <SettingsOverlay controlMode={controlMode} onSetControlMode={handleSetControlMode} sfxVolume={saveData.settings.sfxVolume} bgmVolume={saveData.settings.bgmVolume} screenShake={saveData.settings.screenShake} autoAim={autoAim} onSetSfxVolume={handleSetSfxVolume} onSetBgmVolume={handleSetBgmVolume} onToggleScreenShake={handleToggleScreenShake} graphics={saveData.settings.graphics} onSetGraphics={handleSetGraphics} onToggleAutoAim={handleToggleAutoAim} onBack={() => setSettingsOpen(false)} />}
+    {phase === 'playing' && paused && settingsOpen && <SettingsOverlay controlMode={controlMode} onSetControlMode={handleSetControlMode} sfxVolume={saveData.settings.sfxVolume} bgmVolume={saveData.settings.bgmVolume} screenShake={saveData.settings.screenShake} autoAim={autoAim} onSetSfxVolume={handleSetSfxVolume} onSetBgmVolume={handleSetBgmVolume} onToggleScreenShake={handleToggleScreenShake} graphics={saveData.settings.graphics} joystick={saveData.settings.joystick} onSetJoystick={handleSetJoystick} onSetGraphics={handleSetGraphics} onToggleAutoAim={handleToggleAutoAim} onBack={() => setSettingsOpen(false)} />}
     {phase === 'playing' && paused && loadoutOpen && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBack={() => setLoadoutOpen(false)} />}
     {phase === 'start' && <StartScreen onStart={() => setPhase('loadout')} autoAim={autoAim} onToggleAutoAim={handleToggleAutoAim} saveData={saveData} />}
     {phase === 'loadout' && <LoadoutScreen saveData={saveData} selectedWeapon={selectedWeapon} onSelectWeapon={handleSelectWeapon} onUnlockWeapon={handleUnlockWeapon} onBegin={beginGame} onBack={() => setPhase('start')} />}

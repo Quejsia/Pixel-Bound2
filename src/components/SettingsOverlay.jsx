@@ -1,4 +1,4 @@
-export default function SettingsOverlay({ controlMode, onSetControlMode, sfxVolume, bgmVolume, screenShake, graphics, onSetGraphics, autoAim, onSetSfxVolume, onSetBgmVolume, onToggleScreenShake, onToggleAutoAim, onBack }) {
+export default function SettingsOverlay({ controlMode, onSetControlMode, sfxVolume, bgmVolume, screenShake, graphics, onSetGraphics, joystick, onSetJoystick, autoAim, onSetSfxVolume, onSetBgmVolume, onToggleScreenShake, onToggleAutoAim, onBack }) {
   return (
     <div className="overlay settings-overlay">
       <h2 className="title inventory-title">SETTINGS</h2>
@@ -10,6 +10,11 @@ export default function SettingsOverlay({ controlMode, onSetControlMode, sfxVolu
       <p className="hint">{controlMode === 'pc' ? 'PC: WASD / arrows to move. Manual aim follows the mouse; hold left click to fire.' : 'Mobile: move with the left virtual joystick and use the on-screen controls.'}</p>
       <button className="settings-toggle" onClick={onToggleAutoAim}><span><strong>Auto Aim</strong><small>Target the nearest enemy automatically</small></span><b>{autoAim ? 'ON' : 'OFF'}</b></button>
       <button className="settings-toggle" onClick={onToggleScreenShake}><span><strong>Screen Shake</strong><small>Combat impact feedback</small></span><b>{screenShake ? 'ON' : 'OFF'}</b></button>
+      <h3 className="inventory-subheading">Move stick</h3>
+      <div className="tab-row">
+        {[['floating', 'FLOATING'], ['fixed', 'FIXED']].map(([k, label]) => <button key={k} className={`tab-btn ${(joystick || 'floating') === k ? 'tab-btn-active' : ''}`} onClick={() => onSetJoystick(k)}>{label}</button>)}
+      </div>
+      <p className="hint">{joystick === 'fixed' ? 'FIXED: the stick stays in the bottom-left corner.' : 'FLOATING: the stick appears wherever you touch the left side of the screen.'}</p>
       <h3 className="inventory-subheading">Graphics</h3>
       <div className="tab-row" style={{ maxWidth: 340 }}>
         {[['auto', 'AUTO'], ['low', 'LOW'], ['high', 'HIGH']].map(([k, label]) => <button key={k} className={`tab-btn ${(graphics || 'auto') === k ? 'tab-btn-active' : ''}`} onClick={() => onSetGraphics(k)}>{label}</button>)}

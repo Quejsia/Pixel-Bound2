@@ -16,6 +16,7 @@ export const DEFAULT_SAVE = {
     bgmVolume: 0.18,
     screenShake: true,
     graphics: 'auto',
+    joystick: 'floating',
   },
 }
 

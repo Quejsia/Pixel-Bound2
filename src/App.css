@@ -175,6 +175,18 @@ html, body, #root, .app {
   touch-action: none;
 }
 
+.joystick-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 46%;
+  height: 68%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.joystick-base.joystick-float { left: 0; bottom: auto; top: 0; pointer-events: none; }
+
 .joystick-knob {
   position: absolute;
   top: 50%;

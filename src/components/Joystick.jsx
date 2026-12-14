@@ -6,8 +6,9 @@ const RADIUS = 44
 // It is released when: the finger lifts, the touch is cancelled (palm, system gesture, notification pull),
 // the page loses focus (app switch, lock screen, rotation), or the stick disappears from the screen
 // (for example while the level-up cards open). In every case it tells the game "stick is centered".
-export default function Joystick({ onChange }) {
+export default function Joystick({ onChange, floating = false }) {
   const baseRef = useRef(null)
+  const ringRef = useRef(null)
   const knobRef = useRef(null)
   const onChangeRef = useRef(onChange)
 
@@ -19,6 +20,8 @@ export default function Joystick({ onChange }) {
 
     let activeId = null // touch identifier, 'mouse', or null
     let origin = { x: 0, y: 0 }
+
+    const showRing = (on) => { if (ringRef.current) ringRef.current.style.display = on ? 'block' : 'none' }
 
     const setKnob = (dx, dy) => {
       if (knobRef.current) knobRef.current.style.transform = `translate(${dx}px, ${dy}px)`
@@ -36,13 +39,23 @@ export default function Joystick({ onChange }) {
     // Always safe to call, even when nothing is held: centers the knob and tells the game.
     const release = () => {
       activeId = null
+      if (floating) showRing(false)
       setKnob(0, 0)
       onChangeRef.current(0, 0)
     }
 
     const begin = (clientX, clientY, id) => {
       const rect = base.getBoundingClientRect()
-      origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      if (floating) {
+        // The stick appears wherever the finger lands (kept inside the touch area).
+        const cx = Math.min(Math.max(clientX, rect.left + 48), rect.right - 48)
+        const cy = Math.min(Math.max(clientY, rect.top + 48), rect.bottom - 48)
+        origin = { x: cx, y: cy }
+        if (ringRef.current) { ringRef.current.style.left = (cx - rect.left - 48) + 'px'; ringRef.current.style.top = (cy - rect.top - 48) + 'px' }
+        showRing(true)
+      } else {
+        origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      }
       activeId = id
       move(clientX, clientY)
     }
@@ -127,8 +140,17 @@ export default function Joystick({ onChange }) {
       // The stick is leaving the screen (level-up cards, game over...): make sure the game isn't left holding it.
       onChangeRef.current(0, 0)
     }
-  }, [])
+  }, [floating])
 
+  if (floating) {
+    return (
+      <div ref={baseRef} className="joystick-zone">
+        <div ref={ringRef} className="joystick-base joystick-float" style={{ display: 'none' }}>
+          <div ref={knobRef} className="joystick-knob" />
+        </div>
+      </div>
+    )
+  }
   return (
     <div ref={baseRef} className="joystick-base">
       <div ref={knobRef} className="joystick-knob" />
